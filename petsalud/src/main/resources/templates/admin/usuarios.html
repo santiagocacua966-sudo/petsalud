@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Usuarios y roles', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/base :: menu}"></th:block>
+<th:block th:replace="~{fragments/base :: alertas}"></th:block>
+
+<main class="ps-main" th:with="editando=${usuarioForm.idUsuario != null}">
+    <div class="ps-cabecera">
+        <div>
+            <h1>Usuarios y roles</h1>
+            <p>Crea cuentas para el equipo y asigna uno de los 5 roles. Un veterinario necesita tarjeta profesional.</p>
+        </div>
+        <a th:if="${editando}" th:href="@{/admin/usuarios}" class="btn btn-suave"><i class="bi bi-plus-lg me-1"></i> Nuevo usuario</a>
+    </div>
+
+    <div class="row g-4 entrada">
+        <div class="col-xxl-4">
+            <div class="panel panel-pegajoso" th:classappend="${editando} ? 'editando'">
+                <h2 class="panel-titulo">
+                    <th:block th:if="${editando}"><i class="bi bi-pencil-square"></i> Editar a <span th:text="${usuarioForm.nombreCompleto}">Nombre</span></th:block>
+                    <th:block th:unless="${editando}"><i class="bi bi-person-plus"></i> Nuevo usuario</th:block>
+                </h2>
+                <form th:action="@{/admin/usuarios/guardar}" method="post" data-validar novalidate>
+                    <input type="hidden" name="idUsuario" th:value="${usuarioForm.idUsuario}">
+                    <div class="row g-3">
+                        <div class="col-sm-6 col-xxl-12">
+                            <label class="form-label" for="documento">Documento <span class="obligatorio">*</span></label>
+                            <input type="text" id="documento" name="documento" th:value="${usuarioForm.documento}" class="form-control"
+                                   inputmode="numeric" pattern="\d{6,15}" maxlength="15" required>
+                            <div class="invalid-feedback">Solo números, entre 6 y 15 dígitos.</div>
+                        </div>
+                        <div class="col-sm-6 col-xxl-12">
+                            <label class="form-label" for="nombreCompleto">Nombre completo <span class="obligatorio">*</span></label>
+                            <input type="text" id="nombreCompleto" name="nombreCompleto" th:value="${usuarioForm.nombreCompleto}" class="form-control"
+                                   pattern="[\p{L} .'\-]{3,120}" maxlength="120" required>
+                            <div class="invalid-feedback">Solo letras y espacios (mínimo 3).</div>
+                        </div>
+                        <div class="col-sm-6 col-xxl-12">
+                            <label class="form-label" for="correo">Correo electrónico <span class="obligatorio">*</span></label>
+                            <input type="email" id="correo" name="correo" th:value="${usuarioForm.correo}" class="form-control" maxlength="120" required>
+                            <div class="invalid-feedback">Escribe un correo válido.</div>
+                        </div>
+                        <div class="col-sm-6 col-xxl-12">
+                            <label class="form-label" for="telefono">Teléfono</label>
+                            <input type="tel" id="telefono" name="telefono" th:value="${usuarioForm.telefono}" class="form-control"
+                                   inputmode="numeric" pattern="\d{7,15}" maxlength="15">
+                            <div class="invalid-feedback">Solo números, entre 7 y 15 dígitos.</div>
+                        </div>
+                        <div class="col-sm-6 col-xxl-12">
+                            <label class="form-label" for="idRol">Rol <span class="obligatorio">*</span></label>
+                            <select id="idRol" name="idRol" class="form-select" required>
+                                <option th:each="r : ${roles}" th:value="${r.idRol}" th:text="${r.nombreRol}"
+                                        th:selected="${usuarioForm.rol != null and usuarioForm.rol.idRol == r.idRol}"></option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-xxl-12" id="bloqueTarjeta">
+                            <label class="form-label" for="tarjetaProfesional">Tarjeta profesional <span class="obligatorio">*</span></label>
+                            <input type="text" id="tarjetaProfesional" name="tarjetaProfesional" th:value="${usuarioForm.tarjetaProfesional}"
+                                   class="form-control" pattern="[A-Za-z0-9\-]{4,20}" maxlength="20" placeholder="TP-12345">
+                            <div class="invalid-feedback">La tarjeta profesional es obligatoria (letras, números y guion).</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="clave">
+                                Contraseña
+                                <span th:if="${editando}" class="text-muted fw-normal">(déjala vacía para no cambiarla)</span>
+                                <span th:unless="${editando}" class="obligatorio">*</span>
+                            </label>
+                            <div class="campo-clave">
+                                <input type="password" id="clave" name="clave" class="form-control" autocomplete="new-password"
+                                       pattern="(?=.*[A-ZÁÉÍÓÚÑ])(?=.*\d).{8,72}" maxlength="72" th:required="${!editando}">
+                                <button type="button" class="ver-clave" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                            </div>
+                            <div class="medidor" data-medidor="clave">
+                                <div class="medidor-barras"><span></span><span></span><span></span><span></span></div>
+                                <ul class="medidor-reglas">
+                                    <li data-regla="largo">8 caracteres</li>
+                                    <li data-regla="mayus">1 mayúscula</li>
+                                    <li data-regla="numero">1 número</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" name="activo" value="true" id="chkActivo"
+                                       th:checked="${!editando or usuarioForm.activo}">
+                                <label class="form-check-label" for="chkActivo">Cuenta activa (puede iniciar sesión)</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-check2 me-1"></i> Guardar usuario</button>
+                        <a th:if="${editando}" th:href="@{/admin/usuarios}" class="btn btn-suave">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-xxl-8">
+            <div class="panel">
+                <div data-filtrar="#tablaUsuarios" data-vacio="#nadaUsuarios">
+                    <div class="herramientas">
+                        <label class="buscador mb-0">
+                            <i class="bi bi-search"></i>
+                            <input type="search" class="form-control" placeholder="Buscar por nombre, documento o correo" aria-label="Buscar usuarios">
+                        </label>
+                    </div>
+                    <div class="chips mb-3" role="group" aria-label="Filtrar por rol">
+                        <button type="button" class="chip activo" aria-pressed="true">Todos</button>
+                        <button type="button" class="chip" data-campo="rol" th:each="r : ${roles}" th:data-valor="${r.nombreRol}" th:text="${r.nombreRol}"></button>
+                        <button type="button" class="chip" data-campo="estado" data-valor="inactivo">Inactivos</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="tabla-ps" id="tablaUsuarios">
+                        <thead>
+                            <tr><th>Persona</th><th>Documento</th><th>Rol</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr data-item th:each="u : ${usuarios}"
+                                th:data-rol="${u.rol.nombreRol}"
+                                th:data-estado="${u.activo ? 'activo' : 'inactivo'}"
+                                th:classappend="${usuarioForm.idUsuario != null and usuarioForm.idUsuario == u.idUsuario} ? 'fila-editando'">
+                                <td>
+                                    <div class="persona">
+                                        <span class="ps-avatar" th:data-iniciales="${u.nombreCompleto}"></span>
+                                        <div>
+                                            <div class="fw-bold" th:text="${u.nombreCompleto}">Nombre</div>
+                                            <div class="sub" th:text="${u.correo}">correo</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td th:text="${u.documento}">123</td>
+                                <td>
+                                    <span class="etiqueta et-bosque" th:text="${u.rol.nombreRol}">ROL</span>
+                                    <div class="sub mt-1" th:if="${!#strings.isEmpty(u.tarjetaProfesional)}" th:text="${u.tarjetaProfesional}">TP</div>
+                                </td>
+                                <td>
+                                    <span th:if="${u.activo}" class="etiqueta et-hoja"><i class="bi bi-circle-fill" style="font-size:.5rem"></i> Activo</span>
+                                    <span th:unless="${u.activo}" class="etiqueta et-gris"><i class="bi bi-circle" style="font-size:.5rem"></i> Inactivo</span>
+                                </td>
+                                <td>
+                                    <div class="acciones">
+                                        <a th:href="@{/admin/usuarios/editar/{id}(id=${u.idUsuario})}" class="btn btn-sm btn-suave" title="Editar"><i class="bi bi-pencil"></i> Editar</a>
+                                        <form th:if="${u.idUsuario != session.idUsuario}"
+                                              th:action="@{/admin/usuarios/estado/{id}(id=${u.idUsuario})}" method="post" class="m-0"
+                                              th:data-confirmar="${u.activo ? 'La cuenta de ' + u.nombreCompleto + ' quedará inactiva y no podrá iniciar sesión.' : 'Se reactivará la cuenta de ' + u.nombreCompleto + '.'}">
+                                            <button type="submit" class="btn btn-sm"
+                                                    th:classappend="${u.activo ? 'btn-peligro-suave' : 'btn-exito-suave'}"
+                                                    th:text="${u.activo ? 'Inactivar' : 'Activar'}">Inactivar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="sin-resultados" id="nadaUsuarios"><i class="bi bi-search d-block fs-3 mb-1"></i> Ningún usuario coincide con la búsqueda.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>

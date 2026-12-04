@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Inventario de farmacia', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/base :: menu}"></th:block>
+<th:block th:replace="~{fragments/base :: alertas}"></th:block>
+
+<main class="ps-main" th:with="editando=${medicamentoForm.idMedicamento != null}">
+    <div class="ps-cabecera">
+        <div>
+            <h1>Inventario de farmacia</h1>
+            <p>Medicamentos, vacunas e insumos. El código SKU se asigna solo al guardar un ítem nuevo.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:if="${editando}" th:href="@{/farmacia/medicamentos}" class="btn btn-suave"><i class="bi bi-plus-lg me-1"></i> Nuevo ítem</a>
+            <a th:href="@{/farmacia/alertas}" class="btn btn-ambar"><i class="bi bi-bell me-1"></i> Ver alertas</a>
+        </div>
+    </div>
+
+    <div class="row g-4 entrada">
+        <div class="col-xxl-4">
+            <div class="panel panel-pegajoso" th:classappend="${editando} ? 'editando'">
+                <h2 class="panel-titulo">
+                    <th:block th:if="${editando}"><i class="bi bi-pencil-square"></i> Editar <span class="codigo" th:text="${medicamentoForm.codigoSku}">MED-0001</span></th:block>
+                    <th:block th:unless="${editando}"><i class="bi bi-plus-circle"></i> Nuevo ítem</th:block>
+                </h2>
+                <form th:action="@{/farmacia/medicamentos/guardar}" method="post" data-validar novalidate>
+                    <input type="hidden" name="idMedicamento" th:value="${medicamentoForm.idMedicamento}">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="nombre">Nombre <span class="obligatorio">*</span></label>
+                            <input type="text" id="nombre" name="nombre" th:value="${medicamentoForm.nombre}" class="form-control" minlength="2" maxlength="80" required>
+                            <div class="invalid-feedback">Entre 2 y 80 caracteres.</div>
+                        </div>
+                        <div class="col-sm-7 col-xxl-12">
+                            <label class="form-label" for="presentacion">Presentación</label>
+                            <input type="text" id="presentacion" name="presentacion" th:value="${medicamentoForm.presentacion}" class="form-control" maxlength="60" placeholder="Caja x 14 tabletas">
+                        </div>
+                        <div class="col-sm-5 col-xxl-12">
+                            <label class="form-label" for="tipo">Tipo <span class="obligatorio">*</span></label>
+                            <select id="tipo" name="tipo" class="form-select" required>
+                                <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}" th:selected="${medicamentoForm.tipo == t}"></option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="stockActual">Stock actual <span class="obligatorio">*</span></label>
+                            <input type="number" id="stockActual" name="stockActual" th:value="${medicamentoForm.stockActual != null ? medicamentoForm.stockActual : 0}" min="0" max="1000000" step="1" class="form-control" required>
+                            <div class="invalid-feedback">Número entero desde 0.</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="stockMinimo">Stock mínimo <span class="obligatorio">*</span></label>
+                            <input type="number" id="stockMinimo" name="stockMinimo" th:value="${medicamentoForm.stockMinimo != null ? medicamentoForm.stockMinimo : 5}" min="0" max="1000000" step="1" class="form-control" required>
+                            <div class="invalid-feedback">Número entero desde 0.</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="precioUnitario">Precio unitario <span class="obligatorio">*</span></label>
+                            <input type="number" id="precioUnitario" name="precioUnitario" th:value="${medicamentoForm.precioUnitario != null ? medicamentoForm.precioUnitario : 0}" min="0" step="0.01" class="form-control" required>
+                            <div class="invalid-feedback">Desde 0, máximo 2 decimales.</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="fechaVencimiento">Vencimiento <span class="obligatorio">*</span></label>
+                            <input type="date" id="fechaVencimiento" name="fechaVencimiento" th:value="${medicamentoForm.fechaVencimiento}" class="form-control" required>
+                            <div class="invalid-feedback">Elige la fecha de vencimiento.</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" name="activo" value="true" id="chkMedActivo"
+                                       th:checked="${!editando or medicamentoForm.activo}">
+                                <label class="form-check-label" for="chkMedActivo">Ítem activo (se puede usar y genera alertas)</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-check2 me-1"></i> Guardar ítem</button>
+                        <a th:if="${editando}" th:href="@{/farmacia/medicamentos}" class="btn btn-suave">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-xxl-8">
+            <div class="panel">
+                <div data-filtrar="#tablaMedicamentos" data-vacio="#nadaMed">
+                    <div class="herramientas">
+                        <label class="buscador mb-0">
+                            <i class="bi bi-search"></i>
+                            <input type="search" class="form-control" placeholder="Buscar por nombre o SKU" aria-label="Buscar en el inventario">
+                        </label>
+                    </div>
+                    <div class="chips mb-3" role="group" aria-label="Filtrar inventario">
+                        <button type="button" class="chip activo" aria-pressed="true">Todos</button>
+                        <button type="button" class="chip" data-campo="tipo" th:each="t : ${tipos}" th:data-valor="${t}" th:text="${t}"></button>
+                        <button type="button" class="chip" data-campo="estado" data-valor="alerta">Con alerta</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="tabla-ps" id="tablaMedicamentos">
+                        <thead>
+                            <tr><th>Producto</th><th>Tipo</th><th>Stock</th><th>Precio</th><th>Vence</th><th class="text-end">Acciones</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr data-item th:each="m : ${medicamentos}"
+                                th:with="enAlerta=${m.activo and (m.bajoMinimo or m.proximoAVencer)}"
+                                th:data-tipo="${m.tipo}"
+                                th:data-estado="${(enAlerta ? 'alerta ' : '') + (m.activo ? 'activo' : 'inactivo')}"
+                                th:classappend="${medicamentoForm.idMedicamento != null and medicamentoForm.idMedicamento == m.idMedicamento} ? 'fila-editando'"
+                                th:styleappend="${!m.activo} ? 'opacity:.6'">
+                                <td>
+                                    <div class="fw-bold" th:text="${m.nombre}">Nombre</div>
+                                    <div class="sub"><span class="codigo" th:text="${m.codigoSku}">MED-0001</span> · <span th:text="${m.presentacion}">Presentación</span></div>
+                                </td>
+                                <td th:switch="${m.tipo.name()}">
+                                    <span th:case="'VACUNA'" class="etiqueta et-hoja"><i class="bi bi-shield-plus"></i> Vacuna</span>
+                                    <span th:case="'INSUMO'" class="etiqueta et-gris"><i class="bi bi-box-seam"></i> Insumo</span>
+                                    <span th:case="*" class="etiqueta et-bosque"><i class="bi bi-capsule"></i> Medicamento</span>
+                                </td>
+                                <td class="stock">
+                                    <span class="stock-num" th:classappend="${m.bajoMinimo} ? 'text-danger'" th:text="${m.stockActual}">0</span>
+                                    <span class="sub" th:text="${'/ mín. ' + m.stockMinimo}">/ mín. 5</span>
+                                    <div class="stock-barra" th:data-stock="${m.stockActual}" th:data-minimo="${m.stockMinimo}"><span></span></div>
+                                </td>
+                                <td class="text-nowrap" th:text="${'$' + #numbers.formatDecimal(m.precioUnitario, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                                <td class="text-nowrap">
+                                    <span th:data-fecha="${m.fechaVencimiento}" th:text="${m.fechaVencimiento}">2026-01-01</span>
+                                    <div th:if="${m.vencido}"><span class="etiqueta et-ciruela">Vencido</span></div>
+                                    <div th:if="${!m.vencido and m.proximoAVencer}"><span class="etiqueta et-ambar">Vence pronto</span></div>
+                                </td>
+                                <td>
+                                    <div class="acciones">
+                                        <a th:href="@{/farmacia/medicamentos/editar/{id}(id=${m.idMedicamento})}" class="btn btn-sm btn-suave" title="Editar"><i class="bi bi-pencil"></i> Editar</a>
+                                        <form th:action="@{/farmacia/medicamentos/estado/{id}(id=${m.idMedicamento})}" method="post" class="m-0"
+                                              th:data-confirmar="${m.activo ? 'El ítem ' + m.nombre + ' dejará de estar disponible y no generará alertas.' : 'Se reactivará el ítem ' + m.nombre + '.'}">
+                                            <button type="submit" class="btn btn-sm"
+                                                    th:classappend="${m.activo ? 'btn-peligro-suave' : 'btn-exito-suave'}"
+                                                    th:text="${m.activo ? 'Desactivar' : 'Activar'}">Desactivar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="sin-resultados" id="nadaMed"><i class="bi bi-search d-block fs-3 mb-1"></i> Ningún ítem coincide con la búsqueda.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>

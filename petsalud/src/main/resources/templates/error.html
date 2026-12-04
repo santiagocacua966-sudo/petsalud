@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Página de error amigable (Spring Boot la usa automáticamente para 404, 500, etc.) -->
+<head th:replace="~{fragments/base :: cabecera('Algo salió mal', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/base :: menu}"></th:block>
+
+<main class="ps-main d-flex align-items-center justify-content-center">
+    <div class="panel text-center entrada" style="max-width: 540px;">
+        <div class="display-1" aria-hidden="true">🐕‍🦺</div>
+        <p class="codigo mb-1" th:text="${status != null ? 'Error ' + status : 'Error'}">Error 404</p>
+        <h1 class="h3" th:text="${status == 404 ? 'Esta página se escapó a pasear' : 'Algo salió mal de nuestro lado'}">Esta página se escapó a pasear</h1>
+        <p class="text-muted"
+           th:text="${status == 404 ? 'No encontramos lo que buscabas. Revisa la dirección o vuelve al inicio.' : 'Ya quedó registrado. Intenta de nuevo en un momento o vuelve al inicio.'}">
+            No encontramos lo que buscabas.</p>
+        <div class="d-flex gap-2 justify-content-center flex-wrap">
+            <a th:href="@{/}" class="btn btn-primary"><i class="bi bi-house-heart me-1"></i> Ir al inicio</a>
+            <a th:if="${session.rol != null}" th:href="@{/inicio}" class="btn btn-suave">Mi panel</a>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>

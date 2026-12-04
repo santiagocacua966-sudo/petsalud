@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Iniciar sesión', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<button type="button" class="btn-icono tema-flotante" data-tema aria-label="Cambiar tema"><i class="bi bi-moon-stars"></i></button>
+
+<div class="acceso-pagina">
+    <section class="acceso-arte" aria-hidden="false">
+        <span class="huella-flotante" style="top:12%; right:14%;">🐾</span>
+        <span class="huella-flotante" style="top:46%; right:32%; animation-delay:-3s;">🐾</span>
+        <span class="huella-flotante" style="bottom:18%; right:8%; animation-delay:-6s;">🐾</span>
+
+        <a class="ps-brand" th:href="@{/}">
+            <span class="ps-brand-logo"><i class="bi bi-heart-pulse-fill"></i></span>
+            <span><span class="ps-brand-nombre d-block">PetSalud</span><span class="ps-brand-sub">Clínica veterinaria S.A.S.</span></span>
+        </a>
+
+        <div>
+            <h1>La historia de cada mascota, en un solo lugar.</h1>
+            <svg class="ps-pulso" viewBox="0 0 240 34" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 17 H70 L80 17 L88 4 L98 30 L108 9 L116 17 H150 L158 12 L164 22 L170 17 H238" />
+            </svg>
+            <p>Recepción, consulta y farmacia trabajando con los mismos datos, para que tu mascota reciba la atención correcta.</p>
+        </div>
+
+        <div class="dato-curioso" data-curiosos>
+            <small><i class="bi bi-lightbulb"></i> ¿Sabías que…?</small>
+            <p></p>
+        </div>
+    </section>
+
+    <section class="acceso-form">
+        <div class="acceso-caja entrada">
+            <div>
+                <h2>Inicia sesión</h2>
+                <p class="text-muted mb-4">Usa el correo con el que te registraste.</p>
+            </div>
+
+            <div>
+                <div class="mensaje error" role="alert" th:if="${error != null}">
+                    <i class="bi bi-exclamation-octagon-fill"></i><span th:text="${error}">Error</span>
+                </div>
+                <div class="mensaje exito" role="status" th:if="${exito != null}">
+                    <i class="bi bi-check-circle-fill"></i><span th:text="${exito + '. Ya puedes iniciar sesión.'}">Registro exitoso</span>
+                </div>
+
+                <form th:action="@{/login}" method="post" data-validar novalidate>
+                    <div class="mb-3">
+                        <label class="form-label" for="correo">Correo electrónico</label>
+                        <input type="email" id="correo" name="correo" th:value="${correo}" class="form-control form-control-lg"
+                               placeholder="nombre@correo.com" autocomplete="username" required maxlength="120"
+                               data-msg="Escribe un correo válido.">
+                        <div class="invalid-feedback">Escribe un correo válido.</div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="clave">Contraseña</label>
+                        <div class="campo-clave">
+                            <input type="password" id="clave" name="clave" class="form-control form-control-lg" autocomplete="current-password" required>
+                            <button type="button" class="ver-clave" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-box-arrow-in-right me-1"></i> Ingresar</button>
+                </form>
+            </div>
+
+            <div class="mt-4">
+                <p class="mb-2 text-muted small">Cuentas de prueba (rellenan solo el correo):</p>
+                <div class="cuentas-demo">
+                    <button type="button" class="chip" data-correo-demo="admin@petsalud.com">Administración</button>
+                    <button type="button" class="chip" data-correo-demo="recepcion@petsalud.com">Recepción</button>
+                    <button type="button" class="chip" data-correo-demo="vet@petsalud.com">Veterinaria</button>
+                    <button type="button" class="chip" data-correo-demo="farmacia@petsalud.com">Farmacia</button>
+                    <button type="button" class="chip" data-correo-demo="laura@mail.com">Propietaria</button>
+                </div>
+            </div>
+
+            <div class="panel mt-4 d-flex align-items-center gap-3 flex-wrap">
+                <span class="indicador-icono tono-ambar"><i class="bi bi-balloon-heart"></i></span>
+                <div class="flex-grow-1">
+                    <strong class="d-block">¿Tienes mascota y aún no tienes cuenta?</strong>
+                    <span class="text-muted small">Regístrate como propietario en un minuto.</span>
+                </div>
+                <a th:href="@{/registro}" class="btn btn-ambar">Crear cuenta</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Cambiar contraseña', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/base :: menu}"></th:block>
+<th:block th:replace="~{fragments/base :: alertas}"></th:block>
+
+<main class="ps-main">
+    <div class="ps-cabecera">
+        <div>
+            <h1>Cambiar contraseña</h1>
+            <p>Primero confirma tu contraseña actual. La nueva debe ser distinta.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7 col-xl-6">
+            <div class="panel entrada">
+                <form th:action="@{/perfil/clave}" method="post" data-validar novalidate>
+                    <div class="mb-3">
+                        <label class="form-label" for="claveActual">Contraseña actual <span class="obligatorio">*</span></label>
+                        <div class="campo-clave">
+                            <input type="password" id="claveActual" name="claveActual" class="form-control" autocomplete="current-password" required>
+                            <button type="button" class="ver-clave" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="claveNueva">Nueva contraseña <span class="obligatorio">*</span></label>
+                        <div class="campo-clave">
+                            <input type="password" id="claveNueva" name="claveNueva" class="form-control" autocomplete="new-password"
+                                   pattern="(?=.*[A-ZÁÉÍÓÚÑ])(?=.*\d).{8,72}" maxlength="72" required>
+                            <button type="button" class="ver-clave" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                        </div>
+                        <div class="medidor" data-medidor="claveNueva">
+                            <div class="medidor-barras"><span></span><span></span><span></span><span></span></div>
+                            <ul class="medidor-reglas">
+                                <li data-regla="largo">8 caracteres</li>
+                                <li data-regla="mayus">1 mayúscula</li>
+                                <li data-regla="numero">1 número</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="confirmarClave">Confirmar nueva contraseña <span class="obligatorio">*</span></label>
+                        <div class="campo-clave">
+                            <input type="password" id="confirmarClave" name="confirmarClave" class="form-control" autocomplete="new-password"
+                                   data-igual-a="claveNueva" data-aviso="avisoCoincide" required>
+                            <button type="button" class="ver-clave" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                        </div>
+                        <div class="coincide" id="avisoCoincide" aria-live="polite"></div>
+                    </div>
+                    <div class="d-flex justify-content-between gap-2">
+                        <a th:href="@{/perfil}" class="btn btn-suave">Cancelar</a>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-shield-check me-1"></i> Cambiar contraseña</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Consultas pendientes', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/base :: menu}"></th:block>
+<th:block th:replace="~{fragments/base :: alertas}"></th:block>
+
+<main class="ps-main">
+    <div class="ps-cabecera">
+        <div>
+            <h1>Consultas pendientes</h1>
+            <p>Pacientes que recepción ya pasó a tu consultorio y citas programadas en espera.</p>
+        </div>
+    </div>
+
+    <div class="entrada">
+        <section class="row g-3 mb-4">
+            <div class="col-sm-4">
+                <div class="indicador">
+                    <span class="indicador-icono tono-ambar"><i class="bi bi-heart-pulse"></i></span>
+                    <span><span class="indicador-valor d-block" th:data-contar="${#lists.size(consultasPendientes)}" th:text="${#lists.size(consultasPendientes)}">0</span><span class="indicador-texto">Consultas pendientes por atender</span></span>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="indicador">
+                    <span class="indicador-icono tono-bosque"><i class="bi bi-calendar-event"></i></span>
+                    <span><span class="indicador-valor d-block" th:data-contar="${#lists.size(citasProgramadas)}" th:text="${#lists.size(citasProgramadas)}">0</span><span class="indicador-texto">Citas agendadas por llegar</span></span>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="indicador">
+                    <span class="indicador-icono tono-hoja"><i class="bi bi-check2-circle"></i></span>
+                    <span><span class="indicador-valor d-block" th:data-contar="${#lists.size(consultasAtendidas)}" th:text="${#lists.size(consultasAtendidas)}">0</span><span class="indicador-texto">Consultas atendidas</span></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Consultas pendientes (pasadas por recepción) -->
+        <div class="panel vacio mb-4" th:if="${#lists.isEmpty(consultasPendientes)}">
+            <span class="grande">🩺</span>
+            <h2 class="h4">No tienes consultas pendientes</h2>
+            <p class="mb-0">Cuando recepción pase un paciente a tu consulta aparecerá aquí con su motivo de atención.</p>
+        </div>
+
+        <div class="panel mb-4" th:unless="${#lists.isEmpty(consultasPendientes)}">
+            <h2 class="panel-titulo"><i class="bi bi-clipboard2-pulse"></i> Pacientes en espera de atención</h2>
+            <div class="table-responsive">
+                <table class="tabla-ps">
+                    <thead>
+                        <tr><th>Consulta / Llegada</th><th>Paciente</th><th>Propietario</th><th>Motivo reportado</th><th>Atención clínica</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="con : ${consultasPendientes}">
+                            <td class="text-nowrap">
+                                <div class="fw-bold codigo" th:text="${con.codigoConsulta}">CON-0001</div>
+                                <div class="sub" th:if="${con.cita != null}" th:text="${'Cita ' + con.cita.codigoCita}">Cita CIT-0001</div>
+                                <div class="sub" th:text="${#temporals.format(con.fechaHoraLlegada, 'dd/MM/yyyy HH:mm')}">01/12/2026 10:05</div>
+                                <span class="etiqueta et-ambar mt-1">Pendiente</span>
+                            </td>
+                            <td>
+                                <div class="persona">
+                                    <span class="ps-avatar" th:data-emoji="${con.mascota.especie}">🐾</span>
+                                    <div>
+                                        <div class="fw-bold"><span th:text="${con.mascota.nombre}">Mascota</span> <span class="sub codigo" th:text="${con.mascota.codigoMascota}">MAS-0001</span></div>
+                                        <div class="sub">
+                                            <span th:text="${con.mascota.especie}">PERRO</span>
+                                            <span th:if="${!#strings.isEmpty(con.mascota.raza)}" th:text="${' · ' + con.mascota.raza}"> · Criollo</span>
+                                            <span th:if="${con.pesoKg != null}" th:text="${' · ' + con.pesoKg + ' kg'}"> · 12.5 kg</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-bold" th:text="${con.mascota.propietario.nombreCompleto}">Propietario</div>
+                                <div class="sub" th:if="${!#strings.isEmpty(con.mascota.propietario.telefono)}" th:text="${'Tel: ' + con.mascota.propietario.telefono}">Tel: 300</div>
+                            </td>
+                            <td>
+                                <div class="fw-bold" th:text="${con.anamnesis}">Mi perro tiene sarna</div>
+                                <div class="sub" th:text="${con.tipoAtencion}">CONSULTA_GENERAL</div>
+                            </td>
+                            <td style="min-width: 260px;">
+                                <form th:action="@{/veterinario/consultas/{id}/atender(id=${con.idConsulta})}" method="post"
+                                      th:data-confirmar="${'¿Finalizar y marcar como atendida la consulta ' + con.codigoConsulta + ' de ' + con.mascota.nombre + '?'}">
+                                    <div class="mb-2">
+                                        <input type="text" name="diagnostico" class="form-control form-control-sm" placeholder="Diagnóstico (opcional)">
+                                    </div>
+                                    <div class="mb-2">
+                                        <input type="text" name="tratamiento" class="form-control form-control-sm" placeholder="Tratamiento / indicaciones (opcional)">
+                                    </div>
+                                    <button type="submit" class="btn btn-sm btn-exito-suave w-100"><i class="bi bi-check2-circle me-1"></i> Marcar atendida</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Citas agendadas aún en recepción -->
+        <div class="panel mb-4" th:unless="${#lists.isEmpty(citasProgramadas)}">
+            <h2 class="panel-titulo"><i class="bi bi-calendar-week"></i> Próximas citas agendadas (pendientes en recepción)</h2>
+            <div class="table-responsive">
+                <table class="tabla-ps">
+                    <thead>
+                        <tr><th>Cita</th><th>Fecha y hora</th><th>Mascota</th><th>Propietario</th><th>Motivo</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${citasProgramadas}">
+                            <td class="fw-bold codigo" th:text="${c.codigoCita}">CIT-0001</td>
+                            <td class="text-nowrap" th:text="${#temporals.format(c.fechaHora, 'dd/MM/yyyy HH:mm')}">01/12/2026 11:00</td>
+                            <td>
+                                <span class="fw-bold" th:text="${c.mascota.nombre}">Mascota</span>
+                                <span class="sub codigo" th:text="${c.mascota.codigoMascota}">MAS-0001</span>
+                            </td>
+                            <td th:text="${c.mascota.propietario.nombreCompleto}">Propietario</td>
+                            <td th:text="${c.motivo}">Motivo</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Consultas ya atendidas -->
+        <div class="panel" th:unless="${#lists.isEmpty(consultasAtendidas)}">
+            <h2 class="panel-titulo"><i class="bi bi-journal-check"></i> Consultas atendidas</h2>
+            <div class="table-responsive">
+                <table class="tabla-ps">
+                    <thead>
+                        <tr><th>Consulta</th><th>Paciente</th><th>Motivo</th><th>Diagnóstico y tratamiento</th><th>Estado</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="con : ${consultasAtendidas}">
+                            <td class="text-nowrap">
+                                <div class="fw-bold codigo" th:text="${con.codigoConsulta}">CON-0001</div>
+                                <div class="sub" th:text="${#temporals.format(con.fechaHoraLlegada, 'dd/MM/yyyy HH:mm')}">01/12/2026 10:05</div>
+                            </td>
+                            <td>
+                                <div class="fw-bold" th:text="${con.mascota.nombre}">Mascota</div>
+                                <div class="sub" th:text="${con.mascota.propietario.nombreCompleto}">Propietario</div>
+                            </td>
+                            <td th:text="${con.anamnesis}">Motivo</td>
+                            <td>
+                                <div th:text="${!#strings.isEmpty(con.diagnostico) ? con.diagnostico : 'Sin diagnóstico registrado'}">Diagnóstico</div>
+                                <div class="sub" th:if="${!#strings.isEmpty(con.tratamiento)}" th:text="${con.tratamiento}">Tratamiento</div>
+                            </td>
+                            <td><span class="etiqueta et-hoja">Atendida</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>

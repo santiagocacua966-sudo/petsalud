@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Mascotas y propietarios', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/base :: menu}"></th:block>
+<th:block th:replace="~{fragments/base :: alertas}"></th:block>
+
+<main class="ps-main">
+    <div class="ps-cabecera">
+        <div>
+            <h1>Mascotas y propietarios</h1>
+            <p>Registra la mascota que llega a recepción y asígnala a un propietario activo.</p>
+        </div>
+    </div>
+
+    <div class="row g-4 entrada">
+        <div class="col-xxl-4">
+            <div class="panel panel-pegajoso">
+                <h2 class="panel-titulo"><i class="bi bi-clipboard2-plus"></i> Registrar en recepción</h2>
+                <form th:action="@{/recepcion/mascotas}" method="post" data-validar novalidate>
+                    <div class="mb-3">
+                        <label class="form-label" for="idPropietario">Propietario <span class="obligatorio">*</span></label>
+                        <select id="idPropietario" name="idPropietario" class="form-select" required>
+                            <option value="">Selecciona un propietario</option>
+                            <option th:each="p : ${propietarios}" th:value="${p.idUsuario}"
+                                    th:text="${p.documento + ' · ' + p.nombreCompleto}"
+                                    th:selected="${idPropietarioSel != null and idPropietarioSel == p.idUsuario}"></option>
+                        </select>
+                        <div class="invalid-feedback">Selecciona el propietario de la mascota.</div>
+                        <div class="form-text" th:if="${#lists.isEmpty(propietarios)}">No hay propietarios activos. Pídele al propietario que se registre en la página de inicio.</div>
+                    </div>
+                    <th:block th:replace="~{fragments/form-mascota :: campos}"></th:block>
+                    <button type="submit" class="btn btn-primary w-100 mt-4"><i class="bi bi-check2 me-1"></i> Guardar mascota</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-xxl-8">
+            <div class="panel">
+                <div data-filtrar="#tablaMascotas" data-vacio="#nadaMascotas">
+                    <div class="herramientas">
+                        <label class="buscador mb-0">
+                            <i class="bi bi-search"></i>
+                            <input type="search" class="form-control" placeholder="Buscar por mascota, código o propietario" aria-label="Buscar mascotas">
+                        </label>
+                    </div>
+                    <div class="chips mb-3" role="group" aria-label="Filtrar por especie">
+                        <button type="button" class="chip activo" aria-pressed="true">Todas</button>
+                        <button type="button" class="chip" data-campo="especie" th:each="e : ${especies}" th:data-valor="${e}" th:text="${e}"></button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="tabla-ps" id="tablaMascotas">
+                        <thead>
+                            <tr><th>Mascota</th><th>Especie y raza</th><th>Peso</th><th>Edad</th><th>Propietario</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr data-item th:each="m : ${mascotas}" th:data-especie="${m.especie}">
+                                <td>
+                                    <div class="persona">
+                                        <span class="ps-avatar" th:data-emoji="${m.especie}">🐾</span>
+                                        <div>
+                                            <div class="fw-bold" th:text="${m.nombre}">Nombre</div>
+                                            <div class="sub codigo" th:text="${m.codigoMascota}">MAS-0001</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span th:text="${m.especie}">PERRO</span><div class="sub" th:text="${#strings.isEmpty(m.raza) ? 'Sin raza' : m.raza}">Raza</div></td>
+                                <td class="text-nowrap" th:text="${m.pesoKg + ' kg'}">0 kg</td>
+                                <td class="text-nowrap" th:data-edad="${m.fechaNacimiento}" th:text="${m.fechaNacimiento != null ? m.fechaNacimiento : 'Sin dato'}">Sin dato</td>
+                                <td>
+                                    <div class="fw-bold" th:text="${m.propietario.nombreCompleto}">Propietario</div>
+                                    <div class="sub">Doc. <span th:text="${m.propietario.documento}">123</span></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="sin-resultados" id="nadaMascotas"><i class="bi bi-search d-block fs-3 mb-1"></i> Ninguna mascota coincide con la búsqueda.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>

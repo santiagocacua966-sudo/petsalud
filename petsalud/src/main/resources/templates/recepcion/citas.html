@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Citas y recepción', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/base :: menu}"></th:block>
+<th:block th:replace="~{fragments/base :: alertas}"></th:block>
+
+<main class="ps-main">
+    <div class="ps-cabecera">
+        <div>
+            <h1>Citas y recepción de pacientes</h1>
+            <p>Consulta las citas agendadas y pásalas a veterinaria cuando el propietario llegue con su mascota.</p>
+        </div>
+    </div>
+
+    <div class="row g-4 entrada">
+        <div class="col-xxl-4">
+            <div class="panel panel-pegajoso">
+                <h2 class="panel-titulo"><i class="bi bi-calendar-plus"></i> Agendar en recepción</h2>
+                <form th:action="@{/recepcion/citas}" method="post" data-validar novalidate>
+                    <div class="mb-3">
+                        <label class="form-label" for="idMascota">Mascota <span class="obligatorio">*</span></label>
+                        <select id="idMascota" name="idMascota" class="form-select" required>
+                            <option value="">Selecciona una mascota</option>
+                            <option th:each="m : ${mascotas}" th:value="${m.idMascota}"
+                                    th:text="${m.codigoMascota + ' · ' + m.nombre + ' (Prop: ' + m.propietario.nombreCompleto + ')'}"
+                                    th:selected="${idMascotaSel != null and idMascotaSel == m.idMascota}"></option>
+                        </select>
+                        <div class="invalid-feedback">Selecciona la mascota.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="idVeterinario">Veterinario <span class="obligatorio">*</span></label>
+                        <select id="idVeterinario" name="idVeterinario" class="form-select" required>
+                            <option value="">Selecciona un veterinario</option>
+                            <option th:each="v : ${veterinarios}" th:value="${v.idUsuario}"
+                                    th:text="${v.nombreCompleto}"
+                                    th:selected="${idVeterinarioSel != null and idVeterinarioSel == v.idUsuario}"></option>
+                        </select>
+                        <div class="invalid-feedback">Selecciona el veterinario.</div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6 col-xxl-12">
+                            <label class="form-label" for="tipo">Tipo de cita <span class="obligatorio">*</span></label>
+                            <select id="tipo" name="tipo" class="form-select" required>
+                                <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}"
+                                        th:selected="${tipoSel == t}"></option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-xxl-12">
+                            <label class="form-label" for="fechaHora">Fecha y hora <span class="obligatorio">*</span></label>
+                            <input type="datetime-local" id="fechaHora" name="fechaHora" class="form-control"
+                                   th:value="${fechaHoraSel != null ? #temporals.format(fechaHoraSel, 'yyyy-MM-dd''T''HH:mm') : ''}" required>
+                            <div class="invalid-feedback">Elige la fecha y hora.</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="motivo">Motivo de consulta <span class="obligatorio">*</span></label>
+                        <textarea id="motivo" name="motivo" rows="3" class="form-control" minlength="3" maxlength="255"
+                                  placeholder="Ej. Mi perro tiene sarna"
+                                  th:text="${motivoSel}" required></textarea>
+                        <div class="invalid-feedback">Describe el motivo (entre 3 y 255 caracteres).</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-2"><i class="bi bi-check2 me-1"></i> Registrar cita</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-xxl-8">
+            <div class="panel vacio" th:if="${#lists.isEmpty(citas)}">
+                <span class="grande">📋</span>
+                <h2 class="h4">No hay citas registradas todavía</h2>
+                <p class="mb-0">Cuando un propietario agende una cita aparecerá aquí lista para pasarla a veterinaria.</p>
+            </div>
+
+            <div class="panel" th:unless="${#lists.isEmpty(citas)}">
+                <div data-filtrar="#tablaCitasRecepcion" data-vacio="#nadaCitasRecepcion">
+                    <div class="herramientas">
+                        <label class="buscador mb-0">
+                            <i class="bi bi-search"></i>
+                            <input type="search" class="form-control" placeholder="Buscar por código, mascota, propietario o motivo" aria-label="Buscar citas">
+                        </label>
+                    </div>
+                    <div class="chips mb-3" role="group" aria-label="Filtrar citas">
+                        <button type="button" class="chip activo" aria-pressed="true">Todas</button>
+                        <button type="button" class="chip" data-campo="estado" data-valor="PENDIENTE">Pendientes</button>
+                        <button type="button" class="chip" data-campo="estado" data-valor="CONFIRMADA">En consulta</button>
+                        <button type="button" class="chip" data-campo="estado" data-valor="ATENDIDA">Atendidas</button>
+                        <button type="button" class="chip" data-campo="estado" data-valor="CANCELADA">Canceladas</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="tabla-ps" id="tablaCitasRecepcion">
+                        <thead>
+                            <tr><th>Cita</th><th>Mascota y propietario</th><th>Motivo</th><th>Veterinario</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr data-item th:each="c : ${citas}" th:data-estado="${c.estado.name()}">
+                                <td class="text-nowrap">
+                                    <div class="fw-bold codigo" th:text="${c.codigoCita}">CIT-0001</div>
+                                    <div class="sub" th:text="${#temporals.format(c.fechaHora, 'dd/MM/yyyy HH:mm')}">01/12/2026 10:00</div>
+                                </td>
+                                <td>
+                                    <div class="persona">
+                                        <span class="ps-avatar" th:data-emoji="${c.mascota.especie}">🐾</span>
+                                        <div>
+                                            <div class="fw-bold"><span th:text="${c.mascota.nombre}">Mascota</span> <span class="sub codigo" th:text="${c.mascota.codigoMascota}">MAS-0001</span></div>
+                                            <div class="sub" th:text="${'Prop: ' + c.mascota.propietario.nombreCompleto}">Prop: Nombre</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div th:text="${c.motivo}">Motivo</div>
+                                    <div class="sub" th:text="${c.tipo}">CONSULTA_GENERAL</div>
+                                </td>
+                                <td th:text="${c.veterinario.nombreCompleto}">Veterinario</td>
+                                <td th:switch="${c.estado.name()}">
+                                    <span th:case="'PENDIENTE'" class="etiqueta et-ambar">Pendiente</span>
+                                    <span th:case="'CONFIRMADA'" class="etiqueta et-bosque">Pasada a veterinaria</span>
+                                    <span th:case="'ATENDIDA'" class="etiqueta et-hoja">Atendida</span>
+                                    <span th:case="'CANCELADA'" class="etiqueta et-ciruela">Cancelada</span>
+                                </td>
+                                <td>
+                                    <div class="acciones">
+                                        <th:block th:if="${c.estado.name() == 'PENDIENTE'}">
+                                            <form th:action="@{/recepcion/citas/{id}/pasar(id=${c.idCita})}" method="post" class="m-0"
+                                                  th:data-confirmar="${'¿Pasar a ' + c.mascota.nombre + ' (' + c.codigoCita + ') a consulta con ' + c.veterinario.nombreCompleto + '?'}">
+                                                <button type="submit" class="btn btn-sm btn-exito-suave"><i class="bi bi-arrow-right-circle me-1"></i> Pasar a veterinaria</button>
+                                            </form>
+                                            <form th:action="@{/recepcion/citas/{id}/cancelar(id=${c.idCita})}" method="post" class="m-0"
+                                                  th:data-confirmar="${'¿Cancelar la cita ' + c.codigoCita + ' de ' + c.mascota.nombre + '?'}">
+                                                <button type="submit" class="btn btn-sm btn-peligro-suave">Cancelar</button>
+                                            </form>
+                                        </th:block>
+                                        <span th:unless="${c.estado.name() == 'PENDIENTE'}" class="sub">—</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="sin-resultados" id="nadaCitasRecepcion"><i class="bi bi-search d-block fs-3 mb-1"></i> Ninguna cita coincide con la búsqueda.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>

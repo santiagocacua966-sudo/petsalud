@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Inicio', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/base :: menu}"></th:block>
+<th:block th:replace="~{fragments/base :: alertas}"></th:block>
+
+<main class="ps-main entrada" th:with="rol=${session.rol}">
+    <section class="bienvenida">
+        <span class="huellas" aria-hidden="true">🐾</span>
+        <h1>Hola, <span th:text="${session.nombreUsuario}">Usuario</span></h1>
+        <p th:switch="${rol}">
+            <th:block th:case="'ADMIN'">Desde aquí administras usuarios, roles y el inventario de la clínica.</th:block>
+            <th:block th:case="'RECEPCIONISTA'">Registra a las mascotas que llegan y asígnalas a su propietario.</th:block>
+            <th:block th:case="'VETERINARIO'">Tu agenda, consultas y fórmulas llegan en el Sprint 2. Mientras tanto, revisa tu perfil.</th:block>
+            <th:block th:case="'AUXILIAR_FARMACIA'">Mantén el inventario al día y atiende primero lo que está por agotarse o vencer.</th:block>
+            <th:block th:case="'PROPIETARIO'">Aquí tienes la ficha de cada una de tus mascotas.</th:block>
+        </p>
+    </section>
+
+    <section class="row g-3 mb-4">
+        <!-- Propietario: solo ve sus mascotas -->
+        <th:block th:if="${rol == 'PROPIETARIO'}">
+            <div class="col-sm-6 col-xl-4">
+                <a class="indicador" th:href="@{/propietario/mascotas}">
+                    <span class="indicador-icono tono-hoja"><i class="bi bi-balloon-heart"></i></span>
+                    <span><span class="indicador-valor d-block" th:data-contar="${misMascotasCount}" th:text="${misMascotasCount}">0</span><span class="indicador-texto">Mis mascotas registradas</span></span>
+                </a>
+            </div>
+        </th:block>
+
+        <!-- Resto de roles: cifras generales -->
+        <th:block th:unless="${rol == 'PROPIETARIO'}">
+            <div class="col-sm-6 col-xl-3">
+                <div class="indicador">
+                    <span class="indicador-icono tono-bosque"><i class="bi bi-people"></i></span>
+                    <span><span class="indicador-valor d-block" th:data-contar="${totalUsuarios}" th:text="${totalUsuarios}">0</span><span class="indicador-texto">Usuarios registrados</span></span>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="indicador">
+                    <span class="indicador-icono tono-hoja"><i class="bi bi-balloon-heart"></i></span>
+                    <span><span class="indicador-valor d-block" th:data-contar="${totalMascotas}" th:text="${totalMascotas}">0</span><span class="indicador-texto">Mascotas en el sistema</span></span>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="indicador">
+                    <span class="indicador-icono tono-ambar"><i class="bi bi-capsule"></i></span>
+                    <span><span class="indicador-valor d-block" th:data-contar="${totalMedicamentos}" th:text="${totalMedicamentos}">0</span><span class="indicador-texto">Ítems en farmacia</span></span>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <a class="indicador" th:if="${rol == 'ADMIN' or rol == 'AUXILIAR_FARMACIA'}" th:href="@{/farmacia/alertas}">
+                    <span class="indicador-icono tono-ciruela"><i class="bi bi-bell"></i></span>
+                    <span><span class="indicador-valor d-block" th:data-contar="${totalAlertas}" th:text="${totalAlertas}">0</span><span class="indicador-texto">Alertas de stock o vencimiento</span></span>
+                </a>
+                <div class="indicador" th:unless="${rol == 'ADMIN' or rol == 'AUXILIAR_FARMACIA'}">
+                    <span class="indicador-icono tono-ciruela"><i class="bi bi-bell"></i></span>
+                    <span><span class="indicador-valor d-block" th:data-contar="${totalAlertas}" th:text="${totalAlertas}">0</span><span class="indicador-texto">Alertas de stock o vencimiento</span></span>
+                </div>
+            </div>
+        </th:block>
+    </section>
+
+    <section class="panel" id="sprint2">
+        <h2 class="panel-titulo"><i class="bi bi-lightning-charge"></i> Qué quieres hacer</h2>
+        <div class="accesos">
+            <th:block th:if="${rol == 'ADMIN'}">
+                <a class="acceso" th:href="@{/admin/usuarios}"><i class="bi bi-person-plus"></i><strong>Crear o editar usuarios</strong><span>Asigna uno de los 5 roles a cada persona.</span></a>
+                <a class="acceso" th:href="@{/farmacia/medicamentos}"><i class="bi bi-capsule"></i><strong>Revisar el inventario</strong><span>Medicamentos, vacunas e insumos.</span></a>
+                <a class="acceso" th:href="@{/farmacia/alertas}"><i class="bi bi-bell"></i><strong>Atender alertas</strong><span th:text="${totalAlertas + ' ítems necesitan atención.'}">0 ítems necesitan atención.</span></a>
+            </th:block>
+            <th:block th:if="${rol == 'RECEPCIONISTA'}">
+                <a class="acceso" th:href="@{/recepcion/citas}"><i class="bi bi-calendar2-check"></i><strong>Gestionar citas</strong><span>Revisa las citas y pásalas a veterinaria.</span></a>
+                <a class="acceso" th:href="@{/recepcion/mascotas}"><i class="bi bi-clipboard2-heart"></i><strong>Registrar una mascota</strong><span>Elige al propietario y completa la ficha.</span></a>
+            </th:block>
+            <th:block th:if="${rol == 'AUXILIAR_FARMACIA'}">
+                <a class="acceso" th:href="@{/farmacia/medicamentos}"><i class="bi bi-plus-circle"></i><strong>Agregar un ítem</strong><span>Medicamento, vacuna o insumo nuevo.</span></a>
+                <a class="acceso" th:href="@{/farmacia/alertas}"><i class="bi bi-bell"></i><strong>Atender alertas</strong><span th:text="${totalAlertas + ' ítems necesitan atención.'}">0 ítems necesitan atención.</span></a>
+            </th:block>
+            <th:block th:if="${rol == 'PROPIETARIO'}">
+                <a class="acceso" th:href="@{/propietario/citas}"><i class="bi bi-calendar-plus"></i><strong>Sacar una cita</strong><span>Agenda atención médica para tu mascota.</span></a>
+                <a class="acceso" th:href="@{/propietario/mascotas}"><i class="bi bi-balloon-heart"></i><strong>Registrar una mascota</strong><span>Recibe su código MAS al instante.</span></a>
+            </th:block>
+            <th:block th:if="${rol == 'VETERINARIO'}">
+                <a class="acceso" th:href="@{/veterinario/consultas}"><i class="bi bi-heart-pulse"></i><strong>Consultas pendientes</strong><span>Revisa los pacientes pasados por recepción.</span></a>
+            </th:block>
+            <a class="acceso" th:href="@{/perfil}"><i class="bi bi-person-gear"></i><strong>Actualizar mi perfil</strong><span>Nombre, teléfono y contraseña.</span></a>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>

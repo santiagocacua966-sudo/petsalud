@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Mis mascotas', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/base :: menu}"></th:block>
+<th:block th:replace="~{fragments/base :: alertas}"></th:block>
+
+<main class="ps-main">
+    <div class="ps-cabecera">
+        <div>
+            <h1>Mis mascotas</h1>
+            <p>Cada mascota recibe un código MAS que la identifica en recepción, consulta y farmacia.</p>
+        </div>
+    </div>
+
+    <div class="row g-4 entrada">
+        <div class="col-xxl-4">
+            <div class="panel panel-pegajoso">
+                <h2 class="panel-titulo"><i class="bi bi-plus-circle"></i> Registrar una mascota</h2>
+                <form th:action="@{/propietario/mascotas}" method="post" data-validar novalidate>
+                    <th:block th:replace="~{fragments/form-mascota :: campos}"></th:block>
+                    <button type="submit" class="btn btn-primary w-100 mt-4"><i class="bi bi-balloon-heart me-1"></i> Registrar mascota</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-xxl-8">
+            <div class="panel vacio" th:if="${#lists.isEmpty(mascotas)}">
+                <span class="grande">🐾</span>
+                <h2 class="h4">Aún no tienes mascotas registradas</h2>
+                <p class="mb-0">Completa el formulario y aquí aparecerá su placa con el código asignado.</p>
+            </div>
+
+            <div class="panel" th:unless="${#lists.isEmpty(mascotas)}">
+                <h2 class="panel-titulo"><i class="bi bi-collection"></i>
+                    <span th:text="${#lists.size(mascotas) + (#lists.size(mascotas) == 1 ? ' mascota registrada' : ' mascotas registradas')}">1 mascota registrada</span>
+                </h2>
+                <div class="placas">
+                    <article class="placa" th:each="m : ${mascotas}">
+                        <div class="placa-emoji" th:data-emoji="${m.especie}">🐾</div>
+                        <h3 th:text="${m.nombre}">Nombre</h3>
+                        <span class="codigo" th:text="${m.codigoMascota}">MAS-0001</span>
+                        <div class="placa-datos">
+                            <div><small>Raza</small><b th:text="${#strings.isEmpty(m.raza) ? 'Sin raza' : m.raza}">Raza</b></div>
+                            <div><small>Sexo</small><b th:text="${m.sexo.name() == 'MACHO' ? 'Macho' : 'Hembra'}">Macho</b></div>
+                            <div><small>Edad</small><b th:data-edad="${m.fechaNacimiento}" th:text="${m.fechaNacimiento != null ? m.fechaNacimiento : 'Sin dato'}">Sin dato</b></div>
+                            <div><small>Peso</small><b th:text="${m.pesoKg + ' kg'}">0 kg</b></div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>
