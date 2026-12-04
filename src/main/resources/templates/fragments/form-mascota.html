@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Campos comunes del formulario de mascota (SDD-10) con vista previa en vivo de la placa.
+  Si el servidor rechazó el envío, "mascotaForm" trae lo que el usuario había escrito
+  (se usa ?. porque la primera vez ese objeto no existe).
+-->
+<th:block th:fragment="campos">
+<div class="placa placa-previa" data-previa aria-hidden="true">
+    <div class="placa-emoji" data-p="emoji">🐾</div>
+    <h3 data-p="nombre"></h3>
+    <span class="codigo">MAS-····</span>
+    <div class="placa-datos">
+        <div><small>Raza</small><b data-p="raza"></b></div>
+        <div><small>Sexo</small><b data-p="sexo"></b></div>
+        <div><small>Edad</small><b data-p="edad"></b></div>
+        <div><small>Peso</small><b data-p="peso"></b></div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12">
+        <label class="form-label" for="nombre">Nombre de la mascota <span class="obligatorio">*</span></label>
+        <input type="text" id="nombre" name="nombre" th:value="${mascotaForm?.nombre}" class="form-control"
+               pattern="[\p{L}\d .'\-]{2,40}" maxlength="40" required>
+        <div class="invalid-feedback">Entre 2 y 40 caracteres (letras, números y espacios).</div>
+    </div>
+    <div class="col-6">
+        <label class="form-label" for="especie">Especie <span class="obligatorio">*</span></label>
+        <select id="especie" name="especie" class="form-select" required>
+            <option th:each="e : ${especies}" th:value="${e}" th:text="${e}"
+                    th:selected="${mascotaForm?.especie == e}"></option>
+        </select>
+    </div>
+    <div class="col-6">
+        <label class="form-label" for="sexo">Sexo <span class="obligatorio">*</span></label>
+        <select id="sexo" name="sexo" class="form-select" required>
+            <option th:each="s : ${sexos}" th:value="${s}" th:text="${s}"
+                    th:selected="${mascotaForm?.sexo == s}"></option>
+        </select>
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="raza">Raza</label>
+        <input type="text" id="raza" name="raza" th:value="${mascotaForm?.raza}" class="form-control" maxlength="40" placeholder="Criollo, Siamés, Labrador…">
+    </div>
+    <div class="col-6">
+        <label class="form-label" for="fechaNacimiento">Fecha de nacimiento</label>
+        <input type="date" id="fechaNacimiento" name="fechaNacimiento" th:value="${mascotaForm?.fechaNacimiento}" th:max="${hoy}" class="form-control">
+        <div class="invalid-feedback">No puede ser una fecha futura.</div>
+    </div>
+    <div class="col-6">
+        <label class="form-label" for="pesoKg">Peso (kg) <span class="obligatorio">*</span></label>
+        <input type="number" id="pesoKg" name="pesoKg" th:value="${mascotaForm?.pesoKg}" min="0.01" max="200" step="0.01" class="form-control" placeholder="12.50" required>
+        <div class="invalid-feedback">El peso debe ser mayor que cero (máx. 200 kg).</div>
+    </div>
+</div>
+</th:block>
+</body>
+</html>

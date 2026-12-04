@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Mi perfil', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/base :: menu}"></th:block>
+<th:block th:replace="~{fragments/base :: alertas}"></th:block>
+
+<main class="ps-main">
+    <div class="ps-cabecera">
+        <div>
+            <h1>Mi perfil</h1>
+            <p>Puedes cambiar tu nombre y teléfono. El documento, el correo y el rol solo los cambia el administrador.</p>
+        </div>
+        <a th:href="@{/perfil/clave}" class="btn btn-ambar"><i class="bi bi-key me-1"></i> Cambiar contraseña</a>
+    </div>
+
+    <div class="row g-4 entrada">
+        <div class="col-lg-4">
+            <div class="panel perfil-tarjeta">
+                <span class="ps-avatar" th:data-iniciales="${usuario.nombreCompleto}"></span>
+                <h2 class="h4 mb-1" th:text="${usuario.nombreCompleto}">Nombre</h2>
+                <span class="etiqueta et-bosque" th:text="${rolNombre}">Rol</span>
+                <ul class="perfil-lista">
+                    <li><i class="bi bi-person-vcard"></i><div><small>Documento</small><span th:text="${usuario.documento}">123</span></div></li>
+                    <li><i class="bi bi-envelope"></i><div><small>Correo</small><span th:text="${usuario.correo}">correo</span></div></li>
+                    <li th:if="${!#strings.isEmpty(usuario.tarjetaProfesional)}">
+                        <i class="bi bi-award"></i><div><small>Tarjeta profesional</small><span th:text="${usuario.tarjetaProfesional}">TP</span></div>
+                    </li>
+                    <li><i class="bi bi-calendar-check"></i><div><small>Miembro desde</small>
+                        <span th:data-fecha="${#temporals.format(usuario.fechaRegistro, 'yyyy-MM-dd')}"
+                              th:text="${#temporals.format(usuario.fechaRegistro, 'yyyy-MM-dd')}">2026-01-01</span></div></li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="panel">
+                <h2 class="panel-titulo"><i class="bi bi-pencil-square"></i> Editar mis datos</h2>
+                <form th:action="@{/perfil}" method="post" data-validar novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="form-label" for="nombreCompleto">Nombre completo <span class="obligatorio">*</span></label>
+                            <input type="text" id="nombreCompleto" name="nombreCompleto" th:value="${usuario.nombreCompleto}" class="form-control"
+                                   pattern="[\p{L} .'\-]{3,120}" maxlength="120" required>
+                            <div class="invalid-feedback">Solo letras y espacios (mínimo 3 caracteres).</div>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label" for="telefono">Teléfono</label>
+                            <input type="tel" id="telefono" name="telefono" th:value="${usuario.telefono}" class="form-control"
+                                   inputmode="numeric" pattern="\d{7,15}" maxlength="15">
+                            <div class="invalid-feedback">Solo números, entre 7 y 15 dígitos.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Correo electrónico</label>
+                            <input type="email" th:value="${usuario.correo}" class="form-control" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Rol asignado</label>
+                            <input type="text" th:value="${rolNombre}" class="form-control" disabled>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-end">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i> Guardar cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>

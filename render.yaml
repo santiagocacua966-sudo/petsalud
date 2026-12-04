@@ -1,0 +1,18 @@
+# Blueprint de Render: Render lee este archivo y crea el servicio solo (New + > Blueprint).
+services:
+  - type: web
+    name: petsalud
+    runtime: docker
+    plan: free
+    healthCheckPath: /login
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # Estos 3 valores los escribes tú en el panel de Render (no se guardan en GitHub)
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false

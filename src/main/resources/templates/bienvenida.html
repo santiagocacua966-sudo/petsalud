@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Página de aterrizaje pública: http://localhost:8080/
+  Estilos: static/css/landing.css · Interacciones: static/js/landing.js
+  Las cifras de la franja verde salen de la base de datos (HomeController).
+-->
+<head th:replace="~{fragments/base :: cabecera('Clínica veterinaria', '/css/landing.css')}"></head>
+<body class="lp">
+<script>document.documentElement.classList.add("lp-js");</script>
+
+<a class="lp-saltar" href="#contenido">Saltar al contenido</a>
+
+<!-- ============================ NAVEGACIÓN ============================ -->
+<header class="lp-nav">
+    <a class="ps-brand" th:href="@{/}" aria-label="PetSalud, inicio">
+        <span class="ps-brand-logo"><i class="bi bi-heart-pulse-fill"></i></span>
+        <span><span class="ps-brand-nombre d-block">PetSalud</span><span class="ps-brand-sub">Clínica veterinaria</span></span>
+    </a>
+    <nav class="lp-enlaces" aria-label="Secciones de la página">
+        <a href="#equipo">Equipo</a>
+        <a href="#recorrido">Recorrido</a>
+        <a href="#placa">Tu placa</a>
+        <a href="#guia">Guía</a>
+        <a href="#preguntas">Preguntas</a>
+    </nav>
+    <div class="lp-acciones">
+        <button type="button" class="btn-icono" data-tema aria-label="Cambiar tema"><i class="bi bi-moon-stars"></i></button>
+        <th:block th:if="${conSesion}">
+            <a th:href="@{/inicio}" class="btn btn-primary"><i class="bi bi-grid me-1"></i> Ir a mi panel</a>
+        </th:block>
+        <th:block th:unless="${conSesion}">
+            <a th:href="@{/login}" class="btn btn-suave d-none d-sm-inline-flex">Iniciar sesión</a>
+            <a th:href="@{/registro}" class="btn btn-primary">Crear cuenta</a>
+        </th:block>
+    </div>
+</header>
+
+<main id="contenido">
+
+    <!-- ============================ PORTADA CINEMATOGRÁFICA (GSAP + ScrollTrigger) ============================
+         La foto empieza como una tarjeta y, al hacer scroll, se expande hasta ocupar toda la pantalla. -->
+    <section class="lp-cine" id="portada" aria-label="Portada">
+        <div class="lp-cine-pin">
+            <div class="lp-cine-textos" data-cine-textos>
+                <span class="lp-eyebrow lp-in"><i class="bi bi-geo-alt-fill"></i> Cabecera del Llano · Bucaramanga</span>
+                <h1 class="lp-cine-h1">
+                    <span class="lp-linea"><span>Toda la historia de tu mascota,</span></span>
+                    <span class="lp-linea"><span class="lp-ital"><span class="lp-resalte">en una sola placa</span>.</span></span>
+                </h1>
+                <p class="lp-lead lp-in">Recepción, consulta, vacunas y farmacia trabajan con los mismos datos, para que tu mascota reciba siempre la atención correcta.</p>
+                <div class="lp-ctas lp-ctas-centro lp-in">
+                    <th:block th:if="${conSesion}">
+                        <a th:href="@{/inicio}" class="btn btn-primary btn-lg"><i class="bi bi-grid me-1"></i> Ir a mi panel</a>
+                    </th:block>
+                    <th:block th:unless="${conSesion}">
+                        <a th:href="@{/registro}" class="btn btn-primary btn-lg"><i class="bi bi-person-plus me-1"></i> Registrar a mi mascota</a>
+                        <a th:href="@{/login}" class="btn btn-suave btn-lg lp-ocultar-movil">Ya tengo cuenta</a>
+                    </th:block>
+                </div>
+            </div>
+
+            <!-- Esferas "de arcilla" con profundidad (se mueven con el mouse) -->
+            <span class="lp-esfera lp-e1" aria-hidden="true"></span>
+            <span class="lp-esfera lp-e2" aria-hidden="true"></span>
+            <span class="lp-esfera lp-e3" aria-hidden="true"></span>
+
+            <figure class="lp-cine-marco" data-cine-marco>
+                <div class="lp-cine-aparecer">
+                    <div class="lp-cine-tilt">
+                        <img class="lp-cine-img" th:src="@{/images/mascotas/hero-cachorro.jpg}" width="1600" height="800" fetchpriority="high"
+                             alt="Cachorro golden retriever sonriendo en un campo al atardecer">
+                    </div>
+                </div>
+                <div class="lp-cine-velo" aria-hidden="true"></div>
+                <div class="lp-grano" aria-hidden="true"></div>
+            </figure>
+
+            <!-- Mini-tarjetas flotantes: salen disparadas hacia los lados cuando la foto se expande -->
+            <div class="lp-mini lp-mini-a" data-mini data-dir="-1" aria-hidden="true"><div class="lp-mini-flota"><div class="lp-mini-in" style="--d:26;--r:-7deg">
+                <img th:src="@{/images/mascotas/gato-naranja.jpg}" alt=""><span>Gatos</span></div></div></div>
+            <div class="lp-mini lp-mini-b" data-mini data-dir="1" aria-hidden="true"><div class="lp-mini-flota"><div class="lp-mini-in" style="--d:34;--r:6deg">
+                <img th:src="@{/images/mascotas/cuyes.jpg}" alt=""><span>Cuyes</span></div></div></div>
+            <div class="lp-mini lp-mini-c" data-mini data-dir="-1" aria-hidden="true"><div class="lp-mini-flota"><div class="lp-mini-in" style="--d:18;--r:5deg">
+                <img th:src="@{/images/mascotas/perro-gato.jpg}" alt=""><span>Perros y gatos</span></div></div></div>
+
+            <div class="lp-cine-final" data-cine-final>
+                <span class="lp-eyebrow-claro">PetSalud · Clínica veterinaria</span>
+                <h2>Cada mascota merece una historia bien cuidada.</h2>
+                <p>Desde su primera vacuna hasta su chequeo de cada año: todo queda en un solo lugar.</p>
+                <div class="lp-ctas lp-ctas-centro">
+                    <th:block th:unless="${conSesion}">
+                        <a th:href="@{/registro}" class="btn btn-ambar btn-lg">Crear cuenta</a>
+                        <a href="#recorrido" class="btn btn-contorno btn-lg">Ver cómo funciona</a>
+                    </th:block>
+                    <th:block th:if="${conSesion}">
+                        <a th:href="@{/inicio}" class="btn btn-ambar btn-lg">Ir a mi panel</a>
+                    </th:block>
+                </div>
+            </div>
+
+            <div class="lp-pista" data-cine-pista aria-hidden="true"><span>Desliza</span><i></i></div>
+        </div>
+    </section>
+
+    <!-- ============================ CINTA ============================ -->
+    <div class="lp-cinta" aria-hidden="true">
+        <div class="lp-cinta-fila">
+            <div class="lp-cinta-pista"><span>Perros</span><b>✦</b><span>Gatos</span><b>✦</b><span>Cuyes</span><b>✦</b><span>Conejos</span><b>✦</b><span>Aves</span><b>✦</b><span>Perros</span><b>✦</b><span>Gatos</span><b>✦</b><span>Cuyes</span><b>✦</b><span>Conejos</span><b>✦</b><span>Aves</span><b>✦</b></div>
+            <div class="lp-cinta-pista"><span>Perros</span><b>✦</b><span>Gatos</span><b>✦</b><span>Cuyes</span><b>✦</b><span>Conejos</span><b>✦</b><span>Aves</span><b>✦</b><span>Perros</span><b>✦</b><span>Gatos</span><b>✦</b><span>Cuyes</span><b>✦</b><span>Conejos</span><b>✦</b><span>Aves</span><b>✦</b></div>
+        </div>
+    </div>
+
+    <!-- ============================ MANIFIESTO (las palabras se iluminan con el scroll) ============================ -->
+    <section class="lp-manifiesto" aria-label="Manifiesto">
+        <div class="lp-contenedor lp-estrecho">
+            <p class="lp-manifiesto-texto" data-palabras>Cada mascota tiene una historia. En PetSalud esa historia no se pierde entre la recepción, la consulta y la farmacia: viaja con ella, en una sola placa.</p>
+        </div>
+    </section>
+
+    <!-- ============================ LA PLACA ============================ -->
+    <section class="lp-seccion lp-ficha" id="ficha">
+        <div class="lp-contenedor lp-ficha-grid">
+            <div class="lp-ficha-texto lp-rev">
+                <span class="lp-sobre">Su identidad</span>
+                <h2>Una placa para cada historia</h2>
+                <p class="lp-lead">Al registrarla, tu mascota recibe un código único (MAS-0001). Con él, recepción, veterinaria y farmacia saben exactamente de quién se trata, sin repetir preguntas ni mezclar datos.</p>
+                <ul class="lp-garantias">
+                    <li><i class="bi bi-shield-lock-fill"></i> Contraseñas cifradas</li>
+                    <li><i class="bi bi-people-fill"></i> 5 roles, cada uno con lo suyo</li>
+                    <li><i class="bi bi-journal-medical"></i> Un solo historial</li>
+                </ul>
+            </div>
+            <!-- Placa de collar: el elemento distintivo de la marca (ficha de ejemplo) -->
+            <div class="lp-escena" aria-hidden="true">
+                <span class="lp-anillo lp-anillo-1"></span>
+                <span class="lp-anillo lp-anillo-2"></span>
+                <div class="lp-colgante">
+                    <span class="lp-cordon"></span>
+                    <div class="lp-tag" data-tilt>
+                        <span class="lp-tag-ojal"></span>
+                        <div class="lp-tag-foto">🐶</div>
+                        <h2>Toby</h2>
+                        <span class="lp-tag-codigo">MAS-0001</span>
+                        <svg class="ps-pulso lp-tag-pulso" viewBox="0 0 240 34" preserveAspectRatio="none">
+                            <path d="M2 17 H70 L80 17 L88 4 L98 30 L108 9 L116 17 H150 L158 12 L164 22 L170 17 H238" />
+                        </svg>
+                        <div class="lp-tag-datos">
+                            <div><small>Especie</small><b>Perro criollo</b></div>
+                            <div><small>Peso</small><b>12.5 kg</b></div>
+                            <div><small>Sexo</small><b>Macho</b></div>
+                            <div><small>Dueña</small><b>Laura</b></div>
+                        </div>
+                        <svg class="lp-tag-qr" viewBox="0 0 21 21" shape-rendering="crispEdges" fill="currentColor">
+                            <path fill-rule="evenodd" d="M0 0h7v7H0zM1 1v5h5V1zM14 0h7v7h-7zM15 1v5h5V1zM0 14h7v7H0zM1 15v5h5v-5z"/>
+                            <path d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM9 0h2v2H9zM12 2h1v3h-1zM9 4h2v3H9zM8 8h2v2H8zM11 8h3v1h-3zM15 9h2v2h-2zM18 8h3v2h-3zM8 12h1v2H8zM10 11h2v3h-2zM13 12h2v2h-2zM16 13h2v1h-2zM19 12h2v3h-2zM9 15h2v2H9zM12 16h2v3h-2zM15 16h1v2h-1zM17 17h2v2h-2zM8 19h3v2H8zM13 20h3v1h-3zM18 20h3v1h-3z"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="lp-flota lp-f1"><i class="bi bi-shield-check"></i><span><b>Antirrábica</b>al día</span></div>
+                <div class="lp-flota lp-f2"><i class="bi bi-calendar-heart"></i><span><b>Próxima dosis</b>24 nov 2027</span></div>
+                <div class="lp-flota lp-f3"><i class="bi bi-capsule"></i><span><b>Farmacia</b>con stock</span></div>
+                <span class="lp-nota-escena">Ficha de ejemplo</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================ CIFRAS REALES ============================ -->
+    <section class="lp-cifras" aria-label="PetSalud en cifras">
+        <div class="lp-contenedor lp-cifras-grid">
+            <div><b th:data-contar="${totalMascotas}" th:text="${totalMascotas}">0</b><span>mascotas con ficha</span></div>
+            <div><b th:data-contar="${totalVeterinarios}" th:text="${totalVeterinarios}">0</b><span>veterinarios activos</span></div>
+            <div><b th:data-contar="${totalMedicamentos}" th:text="${totalMedicamentos}">0</b><span>productos en farmacia</span></div>
+            <div><b data-contar="5">5</b><span>roles trabajando juntos</span></div>
+        </div>
+    </section>
+
+    <!-- ============================ ESPECIES: CARRUSEL 3D ============================ -->
+    <section class="lp-seccion lp-especies" id="especies">
+        <div class="lp-contenedor">
+            <header class="lp-titulo lp-rev">
+                <span class="lp-sobre">Todas las especies</span>
+                <h2>Cada especie, <span class="lp-ital">su propio cuidado</span></h2>
+                <p>Arrastra, usa las flechas o toca una tarjeta. Cada animal tiene necesidades distintas, y la ficha de PetSalud las tiene en cuenta.</p>
+            </header>
+        </div>
+        <div class="lp-cf lp-rev" data-cf tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Especies que atendemos">
+            <div class="lp-cf-escena">
+                <article class="lp-cf-carta" data-cf-carta>
+                    <img th:src="@{/images/mascotas/galeria-registro.jpg}" loading="lazy" alt="Pastor australiano descansando sobre una banca de madera" style="object-position:42% 50%">
+                    <div class="lp-cf-info"><span class="lp-cf-num">01</span><h3>Perros</h3>
+                        <p>Vacunas, desparasitación y control de peso cambian según la etapa: cachorro, adulto o senior.</p></div>
+                </article>
+                <article class="lp-cf-carta" data-cf-carta>
+                    <img th:src="@{/images/mascotas/gatos-juego.jpg}" loading="lazy" alt="Gatos naranjas jugando con una caña de plumas" style="object-position:50% 40%">
+                    <div class="lp-cf-info"><span class="lp-cf-num">02</span><h3>Gatos</h3>
+                        <p>Suelen disimular el malestar, por eso un chequeo regular ayuda a detectar a tiempo lo que no se nota.</p></div>
+                </article>
+                <article class="lp-cf-carta" data-cf-carta>
+                    <img th:src="@{/images/mascotas/cuyes.jpg}" loading="lazy" alt="Dos cuyes sentados juntos sobre un sofá" style="object-position:50% 55%">
+                    <div class="lp-cf-info"><span class="lp-cf-num">03</span><h3>Cuyes y roedores</h3>
+                        <p>Los cuyes no producen vitamina C: necesitan recibirla cada día en su dieta, junto con heno fresco.</p></div>
+                </article>
+                <article class="lp-cf-carta" data-cf-carta>
+                    <img th:src="@{/images/mascotas/conejo.jpg}" loading="lazy" alt="Conejo blanco y negro comiendo pasto" style="object-position:60% 45%">
+                    <div class="lp-cf-info"><span class="lp-cf-num">04</span><h3>Conejos y otros</h3>
+                        <p>Sus dientes crecen toda la vida, así que el heno diario no es un lujo: es parte de su salud.</p></div>
+                </article>
+            </div>
+            <div class="lp-cf-ctrl">
+                <button type="button" class="lp-cf-flecha" data-cf-prev aria-label="Especie anterior"><i class="bi bi-arrow-left"></i></button>
+                <div class="lp-cf-puntos" data-cf-puntos aria-hidden="true"></div>
+                <button type="button" class="lp-cf-flecha" data-cf-next aria-label="Especie siguiente"><i class="bi bi-arrow-right"></i></button>
+            </div>
+            <p class="visually-hidden" aria-live="polite" data-cf-vivo></p>
+        </div>
+    </section>
+
+    <!-- ============================ GALERÍA HORIZONTAL (pin + parallax) ============================ -->
+    <section class="lp-galeria" id="galeria" aria-label="Cuidado integral">
+        <div class="lp-galeria-pin">
+            <header class="lp-galeria-encabezado">
+                <span class="lp-sobre">Cuidado integral</span>
+                <h2>Del primer registro al bienestar de cada día</h2>
+            </header>
+            <div class="lp-galeria-pista" data-pista>
+                <article class="lp-panel">
+                    <figure><img th:src="@{/images/mascotas/galeria-registro.jpg}" loading="lazy" width="1100" height="733" alt="Pastor australiano descansando sobre una banca de madera"></figure>
+                    <div class="lp-panel-texto"><span class="lp-panel-num">01</span><h3>Registro</h3><p>Nombre, especie, raza, peso y un código único: la ficha de tu mascota nace en minutos.</p></div>
+                </article>
+                <article class="lp-panel">
+                    <figure><img th:src="@{/images/mascotas/gatos-comiendo.jpg}" loading="lazy" width="1200" height="800" alt="Tres gatos comiendo alimento seco sobre una mesa de madera"></figure>
+                    <div class="lp-panel-texto"><span class="lp-panel-num">02</span><h3>Nutrición</h3><p>Lo que come tu mascota define buena parte de su salud. Tu veterinario te orienta según su especie y edad.</p></div>
+                </article>
+                <article class="lp-panel">
+                    <figure><img th:src="@{/images/mascotas/galeria-cuidado.jpg}" loading="lazy" width="1000" height="803" alt="Pomerania recibiendo un baño con espuma"></figure>
+                    <div class="lp-panel-texto"><span class="lp-panel-num">03</span><h3>Higiene y cuidado</h3><p>Peso, piel, pelaje y vacunas al día: lo que conviene revisar con regularidad.</p></div>
+                </article>
+                <article class="lp-panel">
+                    <figure><img th:src="@{/images/mascotas/galeria-farmacia.jpg}" loading="lazy" width="1100" height="873" alt="Alimento, juguetes y accesorios para mascotas sobre fondo verde"></figure>
+                    <div class="lp-panel-texto"><span class="lp-panel-num">04</span><h3>Farmacia e insumos</h3><p>Medicamentos, vacunas e insumos con alertas de stock mínimo y de vencimiento.</p></div>
+                </article>
+                <article class="lp-panel">
+                    <figure><img th:src="@{/images/mascotas/gato-durmiendo.jpg}" loading="lazy" width="1200" height="800" alt="Gato durmiendo plácidamente en una cama junto a la ventana"></figure>
+                    <div class="lp-panel-texto"><span class="lp-panel-num">05</span><h3>Bienestar</h3><p>Una mascota cuidada a tiempo descansa tranquila. Esa es la meta de PetSalud.</p></div>
+                </article>
+            </div>
+            <div class="lp-galeria-progreso" aria-hidden="true"><span data-galeria-progreso></span></div>
+        </div>
+    </section>
+
+    <!-- ============================ EQUIPO / ROLES (pestañas) ============================ -->
+    <section class="lp-seccion" id="equipo">
+        <div class="lp-contenedor">
+            <header class="lp-titulo lp-rev">
+                <span class="lp-sobre">Cinco miradas, una historia</span>
+                <h2>¿Quién hace qué en PetSalud?</h2>
+                <p>Cada persona entra con su rol y ve solo lo que necesita. Toca un rol para conocerlo.</p>
+            </header>
+
+            <div class="lp-tabs lp-rev" data-tabs>
+                <div class="lp-tablist" role="tablist" aria-label="Roles de PetSalud">
+                    <button type="button" role="tab" id="tab-propietario" aria-controls="panel-propietario" aria-selected="true"><i class="bi bi-balloon-heart"></i> Propietario</button>
+                    <button type="button" role="tab" id="tab-recepcion" aria-controls="panel-recepcion" aria-selected="false"><i class="bi bi-clipboard2-heart"></i> Recepción</button>
+                    <button type="button" role="tab" id="tab-veterinaria" aria-controls="panel-veterinaria" aria-selected="false"><i class="bi bi-heart-pulse"></i> Veterinaria</button>
+                    <button type="button" role="tab" id="tab-farmacia" aria-controls="panel-farmacia" aria-selected="false"><i class="bi bi-capsule"></i> Farmacia</button>
+                    <button type="button" role="tab" id="tab-admin" aria-controls="panel-admin" aria-selected="false"><i class="bi bi-gear-wide-connected"></i> Administración</button>
+                </div>
+
+                <!-- Propietario -->
+                <div class="lp-tabpanel" role="tabpanel" id="panel-propietario" aria-labelledby="tab-propietario">
+                    <div class="lp-tabpanel-texto">
+                        <h3>Tú y tu mascota, sin papeleos</h3>
+                        <ul class="lp-lista">
+                            <li class="ok"><i class="bi bi-check-circle-fill"></i> Crea tu cuenta y registra a cada mascota: recibe su código MAS al instante.</li>
+                            <li class="ok"><i class="bi bi-check-circle-fill"></i> Consulta su placa con raza, sexo, edad y peso cuando quieras.</li>
+                            <li class="pronto"><i class="bi bi-clock-history"></i> Próximamente: agendar citas, ver el carné con QR y descargar fórmulas.</li>
+                        </ul>
+                    </div>
+                    <div class="lp-ventana" data-tilt aria-hidden="true">
+                        <div class="lp-ventana-barra"><i></i><i></i><i></i><span>Mis mascotas</span></div>
+                        <div class="lp-fila"><span class="lp-fila-ico">🐶</span><div><b>Toby</b><small>MAS-0001 · Perro</small></div><em>12.5 kg</em></div>
+                        <div class="lp-fila"><span class="lp-fila-ico">🐱</span><div><b>Mishi</b><small>MAS-0002 · Gato</small></div><em>4.2 kg</em></div>
+                        <div class="lp-fila lp-fila-nueva"><span class="lp-fila-ico"><i class="bi bi-plus-lg"></i></span><div><b>Registrar una mascota</b><small>Se le asigna su código</small></div></div>
+                    </div>
+                </div>
+
+                <!-- Recepción -->
+                <div class="lp-tabpanel" role="tabpanel" id="panel-recepcion" aria-labelledby="tab-recepcion" hidden>
+                    <div class="lp-tabpanel-texto">
+                        <h3>La puerta de entrada, ordenada</h3>
+                        <ul class="lp-lista">
+                            <li class="ok"><i class="bi bi-check-circle-fill"></i> Registra a la mascota que llega y la asigna a un propietario activo.</li>
+                            <li class="ok"><i class="bi bi-check-circle-fill"></i> Busca por nombre, código o propietario y filtra por especie.</li>
+                            <li class="pronto"><i class="bi bi-clock-history"></i> Próximamente: confirmar citas sin cruces de horario, registrar la llegada y cobrar en caja.</li>
+                        </ul>
+                    </div>
+                    <div class="lp-ventana" data-tilt aria-hidden="true">
+                        <div class="lp-ventana-barra"><i></i><i></i><i></i><span>Mascotas y propietarios</span></div>
+                        <div class="lp-fila"><span class="lp-fila-ico"><i class="bi bi-search"></i></span><div><b>Buscar «toby»</b><small>nombre, código o propietario</small></div></div>
+                        <div class="lp-fila"><span class="lp-fila-ico">🐶</span><div><b>Toby</b><small>Laura Gómez · Doc. 1098765432</small></div><em>MAS-0001</em></div>
+                        <div class="lp-fila lp-fila-nueva"><span class="lp-fila-ico"><i class="bi bi-clipboard2-plus"></i></span><div><b>Registrar en recepción</b><small>Elige al propietario</small></div></div>
+                    </div>
+                </div>
+
+                <!-- Veterinaria -->
+                <div class="lp-tabpanel" role="tabpanel" id="panel-veterinaria" aria-labelledby="tab-veterinaria" hidden>
+                    <div class="lp-tabpanel-texto">
+                        <h3>El historial completo, en la consulta</h3>
+                        <ul class="lp-lista">
+                            <li class="ok"><i class="bi bi-check-circle-fill"></i> Cuenta propia con tarjeta profesional registrada por el administrador.</li>
+                            <li class="pronto"><i class="bi bi-clock-history"></i> Próximamente: agenda del día, peso, temperatura y diagnóstico.</li>
+                            <li class="pronto"><i class="bi bi-clock-history"></i> Próximamente: fórmula médica y vacunas con fecha de próxima dosis.</li>
+                        </ul>
+                    </div>
+                    <div class="lp-ventana" data-tilt aria-hidden="true">
+                        <div class="lp-ventana-barra"><i></i><i></i><i></i><span>Consulta · próximamente</span></div>
+                        <div class="lp-fila"><span class="lp-fila-ico"><i class="bi bi-thermometer-half"></i></span><div><b>Temperatura</b><small>Registro de la consulta</small></div><em>38.5 °C</em></div>
+                        <div class="lp-fila"><span class="lp-fila-ico"><i class="bi bi-shield-plus"></i></span><div><b>Vacuna aplicada</b><small>Con lote y próxima dosis</small></div></div>
+                        <div class="lp-fila"><span class="lp-fila-ico"><i class="bi bi-file-medical"></i></span><div><b>Fórmula médica</b><small>Ítems con dosis</small></div></div>
+                    </div>
+                </div>
+
+                <!-- Farmacia -->
+                <div class="lp-tabpanel" role="tabpanel" id="panel-farmacia" aria-labelledby="tab-farmacia" hidden>
+                    <div class="lp-tabpanel-texto">
+                        <h3>Inventario que avisa antes de fallar</h3>
+                        <ul class="lp-lista">
+                            <li class="ok"><i class="bi bi-check-circle-fill"></i> Medicamentos, vacunas e insumos con SKU automático.</li>
+                            <li class="ok"><i class="bi bi-check-circle-fill"></i> Alertas de stock mínimo y de vencimiento en los próximos 30 días.</li>
+                            <li class="pronto"><i class="bi bi-clock-history"></i> Próximamente: entregar fórmulas y descontar el stock automáticamente.</li>
+                        </ul>
+                    </div>
+                    <div class="lp-ventana" data-tilt aria-hidden="true">
+                        <div class="lp-ventana-barra"><i></i><i></i><i></i><span>Alertas de inventario</span></div>
+                        <div class="lp-fila lp-fila-alerta"><span class="lp-fila-ico"><i class="bi bi-graph-down-arrow"></i></span><div><b>Amoxicilina</b><small>Stock 3 de mínimo 5</small></div><em>Bajo</em></div>
+                        <div class="lp-fila lp-fila-aviso"><span class="lp-fila-ico"><i class="bi bi-hourglass-split"></i></span><div><b>Vacuna polivalente</b><small>Vence en 20 días</small></div><em>Pronto</em></div>
+                        <div class="lp-fila"><span class="lp-fila-ico"><i class="bi bi-check2-circle"></i></span><div><b>10 ítems más</b><small>Sin novedad</small></div></div>
+                    </div>
+                </div>
+
+                <!-- Administración -->
+                <div class="lp-tabpanel" role="tabpanel" id="panel-admin" aria-labelledby="tab-admin" hidden>
+                    <div class="lp-tabpanel-texto">
+                        <h3>El control de toda la clínica</h3>
+                        <ul class="lp-lista">
+                            <li class="ok"><i class="bi bi-check-circle-fill"></i> Crea y edita usuarios y asigna uno de los 5 roles.</li>
+                            <li class="ok"><i class="bi bi-check-circle-fill"></i> Activa o inactiva cuentas: una cuenta inactiva no puede entrar.</li>
+                            <li class="pronto"><i class="bi bi-clock-history"></i> Próximamente: dashboard con ingresos y reportes en Excel, PDF y Word.</li>
+                        </ul>
+                    </div>
+                    <div class="lp-ventana" data-tilt aria-hidden="true">
+                        <div class="lp-ventana-barra"><i></i><i></i><i></i><span>Usuarios y roles</span></div>
+                        <div class="lp-fila"><span class="lp-fila-ico">AG</span><div><b>Dra. Ana Gómez</b><small>VETERINARIO · TP-12345</small></div><em class="lp-ok">Activo</em></div>
+                        <div class="lp-fila"><span class="lp-fila-ico">PR</span><div><b>Paula Rey</b><small>AUXILIAR_FARMACIA</small></div><em>Inactivo</em></div>
+                        <div class="lp-fila lp-fila-nueva"><span class="lp-fila-ico"><i class="bi bi-person-plus"></i></span><div><b>Nuevo usuario</b><small>Elige su rol</small></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================ RECORRIDO (paso a paso) ============================ -->
+    <section class="lp-seccion lp-seccion-alt" id="recorrido">
+        <div class="lp-contenedor">
+            <header class="lp-titulo lp-rev">
+                <span class="lp-sobre">Paso a paso</span>
+                <h2>El viaje de Toby por la clínica</h2>
+                <p>Así recorre una mascota PetSalud, desde que su dueña crea la cuenta hasta que se va a casa. Toca un paso o deja que avance solo.</p>
+            </header>
+
+            <div class="lp-ruta lp-rev" data-ruta>
+                <div class="lp-ruta-barra" aria-hidden="true"><span data-ruta-progreso></span></div>
+                <div class="lp-pasos" role="tablist" aria-label="Pasos del recorrido">
+                    <button type="button" role="tab" id="paso-1" aria-controls="detalle-1" aria-selected="true"><span class="lp-num">1</span><span class="lp-paso-nombre">Cuenta</span></button>
+                    <button type="button" role="tab" id="paso-2" aria-controls="detalle-2" aria-selected="false"><span class="lp-num">2</span><span class="lp-paso-nombre">Mascota</span></button>
+                    <button type="button" role="tab" id="paso-3" aria-controls="detalle-3" aria-selected="false"><span class="lp-num">3</span><span class="lp-paso-nombre">Cita</span></button>
+                    <button type="button" role="tab" id="paso-4" aria-controls="detalle-4" aria-selected="false"><span class="lp-num">4</span><span class="lp-paso-nombre">Consulta</span></button>
+                    <button type="button" role="tab" id="paso-5" aria-controls="detalle-5" aria-selected="false"><span class="lp-num">5</span><span class="lp-paso-nombre">Vacuna y fórmula</span></button>
+                    <button type="button" role="tab" id="paso-6" aria-controls="detalle-6" aria-selected="false"><span class="lp-num">6</span><span class="lp-paso-nombre">Farmacia y pago</span></button>
+                </div>
+
+                <div class="lp-detalles">
+                    <article class="lp-detalle" role="tabpanel" id="detalle-1" aria-labelledby="paso-1">
+                        <span class="lp-detalle-icono"><i class="bi bi-person-plus"></i></span>
+                        <div>
+                            <span class="lp-estado lp-estado-ok"><i class="bi bi-check-circle-fill"></i> Disponible hoy</span>
+                            <h3>Laura crea su cuenta de propietaria</h3>
+                            <p>Con su documento, correo y una contraseña segura (8 caracteres, una mayúscula y un número). El sistema la guarda cifrada con BCrypt: ni el administrador puede verla.</p>
+                            <p class="lp-quien"><i class="bi bi-person-badge"></i> Interviene: <b>Propietario</b></p>
+                        </div>
+                    </article>
+                    <article class="lp-detalle" role="tabpanel" id="detalle-2" aria-labelledby="paso-2" hidden>
+                        <span class="lp-detalle-icono"><i class="bi bi-balloon-heart"></i></span>
+                        <div>
+                            <span class="lp-estado lp-estado-ok"><i class="bi bi-check-circle-fill"></i> Disponible hoy</span>
+                            <h3>Toby recibe su placa y su código MAS</h3>
+                            <p>Laura registra nombre, especie, raza, sexo, fecha de nacimiento y peso. El sistema le asigna un código único (MAS-0001) que lo identifica en cada atención. También puede hacerlo recepción el día de la visita.</p>
+                            <p class="lp-quien"><i class="bi bi-person-badge"></i> Interviene: <b>Propietario o Recepción</b></p>
+                        </div>
+                    </article>
+                    <article class="lp-detalle" role="tabpanel" id="detalle-3" aria-labelledby="paso-3" hidden>
+                        <span class="lp-detalle-icono"><i class="bi bi-calendar-heart"></i></span>
+                        <div>
+                            <span class="lp-estado lp-estado-pronto"><i class="bi bi-clock-history"></i> Próximamente</span>
+                            <h3>Agenda una cita sin cruces de horario</h3>
+                            <p>Se elige veterinario, tipo de atención y una franja de 30 minutos. Si el horario ya está ocupado, el sistema propone las tres franjas libres más cercanas.</p>
+                            <p class="lp-quien"><i class="bi bi-person-badge"></i> Interviene: <b>Propietario o Recepción</b></p>
+                        </div>
+                    </article>
+                    <article class="lp-detalle" role="tabpanel" id="detalle-4" aria-labelledby="paso-4" hidden>
+                        <span class="lp-detalle-icono"><i class="bi bi-heart-pulse"></i></span>
+                        <div>
+                            <span class="lp-estado lp-estado-pronto"><i class="bi bi-clock-history"></i> Próximamente</span>
+                            <h3>Llegada y consulta con historial a la mano</h3>
+                            <p>Recepción registra la llegada y abre la consulta. La veterinaria anota peso, temperatura, diagnóstico y tratamiento, y ve las consultas anteriores de cualquier colega.</p>
+                            <p class="lp-quien"><i class="bi bi-person-badge"></i> Interviene: <b>Recepción y Veterinaria</b></p>
+                        </div>
+                    </article>
+                    <article class="lp-detalle" role="tabpanel" id="detalle-5" aria-labelledby="paso-5" hidden>
+                        <span class="lp-detalle-icono"><i class="bi bi-shield-plus"></i></span>
+                        <div>
+                            <span class="lp-estado lp-estado-pronto"><i class="bi bi-clock-history"></i> Próximamente</span>
+                            <h3>Vacuna aplicada y fórmula emitida</h3>
+                            <p>Cada vacuna queda registrada con su lote y la fecha de la próxima dosis, y se descuenta del inventario. La fórmula lista cada medicamento con su dosis.</p>
+                            <p class="lp-quien"><i class="bi bi-person-badge"></i> Interviene: <b>Veterinaria</b></p>
+                        </div>
+                    </article>
+                    <article class="lp-detalle" role="tabpanel" id="detalle-6" aria-labelledby="paso-6" hidden>
+                        <span class="lp-detalle-icono"><i class="bi bi-capsule"></i></span>
+                        <div>
+                            <span class="lp-estado lp-estado-pronto"><i class="bi bi-clock-history"></i> Inventario hoy · entrega y cobro próximamente</span>
+                            <h3>Farmacia entrega y recepción cobra</h3>
+                            <p>La auxiliar entrega los medicamentos y el stock baja solo; si algo no alcanza, el sistema avisa cuántas unidades faltan. Al final, recepción registra el pago y cierra la atención.</p>
+                            <p class="lp-quien"><i class="bi bi-person-badge"></i> Interviene: <b>Farmacia y Recepción</b></p>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="lp-ruta-control">
+                    <button type="button" class="btn btn-suave btn-sm" data-ruta-anterior aria-label="Paso anterior"><i class="bi bi-chevron-left"></i></button>
+                    <button type="button" class="btn btn-suave btn-sm" data-ruta-auto aria-pressed="true"><i class="bi bi-pause-fill"></i> <span>Pausar</span></button>
+                    <button type="button" class="btn btn-suave btn-sm" data-ruta-siguiente aria-label="Paso siguiente"><i class="bi bi-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================ ESTUDIO DE LA PLACA (interactivo) ============================ -->
+    <section class="lp-seccion" id="placa">
+        <div class="lp-contenedor">
+            <header class="lp-titulo lp-rev">
+                <span class="lp-sobre">Pruébalo ahora</span>
+                <h2>Diseña la placa de tu mascota</h2>
+                <p>Escribe su nombre y mira cómo quedaría su ficha. Es solo una vista previa: no se guarda nada hasta que te registres.</p>
+            </header>
+
+            <div class="lp-estudio lp-rev" data-estudio>
+                <form class="lp-controles" onsubmit="return false;" aria-label="Personaliza la placa">
+                    <div>
+                        <label class="lp-etiqueta" for="lpNombre">Nombre de tu mascota</label>
+                        <input type="text" id="lpNombre" class="form-control form-control-lg" maxlength="20" placeholder="Ej.: Toby" autocomplete="off" data-e-nombre>
+                    </div>
+                    <fieldset>
+                        <legend class="lp-etiqueta">Especie</legend>
+                        <div class="lp-opciones" data-e-especie>
+                            <label><input type="radio" name="lpEspecie" value="PERRO" data-emoji="🐶" th:data-foto="@{/images/mascotas/galeria-registro.jpg}" data-pos="42% 52%" checked><span>🐶 Perro</span></label>
+                            <label><input type="radio" name="lpEspecie" value="GATO" data-emoji="🐱" th:data-foto="@{/images/mascotas/gatito-helecho.jpg}" data-pos="50% 34%"><span>🐱 Gato</span></label>
+                            <label><input type="radio" name="lpEspecie" value="AVE" data-emoji="🦜"><span>🦜 Ave</span></label>
+                            <label><input type="radio" name="lpEspecie" value="ROEDOR" data-emoji="🐹" th:data-foto="@{/images/mascotas/cuy-ninos.jpg}" data-pos="36% 48%"><span>🐹 Roedor</span></label>
+                            <label><input type="radio" name="lpEspecie" value="OTRO" data-emoji="🐾" th:data-foto="@{/images/mascotas/conejo.jpg}" data-pos="62% 45%"><span>🐾 Otro</span></label>
+                        </div>
+                    </fieldset>
+                    <div>
+                        <label class="lp-etiqueta" for="lpNacimiento">Fecha de nacimiento (opcional)</label>
+                        <input type="date" id="lpNacimiento" class="form-control" data-e-nacimiento>
+                    </div>
+                    <fieldset>
+                        <legend class="lp-etiqueta">Color de la placa</legend>
+                        <div class="lp-colores" data-e-color>
+                            <label><input type="radio" name="lpColor" value="bosque" checked><span style="--c:#24564f" title="Bosque"></span><i class="visually-hidden">Bosque</i></label>
+                            <label><input type="radio" name="lpColor" value="ambar"><span style="--c:#d9992b" title="Ámbar"></span><i class="visually-hidden">Ámbar</i></label>
+                            <label><input type="radio" name="lpColor" value="ciruela"><span style="--c:#a23b52" title="Ciruela"></span><i class="visually-hidden">Ciruela</i></label>
+                            <label><input type="radio" name="lpColor" value="oceano"><span style="--c:#2b6a8f" title="Océano"></span><i class="visually-hidden">Océano</i></label>
+                        </div>
+                    </fieldset>
+                    <a th:href="@{/registro}" class="btn btn-ambar btn-lg"><i class="bi bi-person-plus me-1"></i> <span data-e-cta>Registrar a mi mascota</span></a>
+                </form>
+
+                <div class="lp-vista" aria-live="polite">
+                    <div class="lp-tag lp-tag-vivo" data-tilt data-e-tag data-color="bosque">
+                        <span class="lp-tag-ojal"></span>
+                        <div class="lp-tag-foto" data-e-foto>🐶</div>
+                        <h3 data-e-titulo>Tu mascota</h3>
+                        <span class="lp-tag-codigo">MAS-····</span>
+                        <div class="lp-tag-datos">
+                            <div><small>Especie</small><b data-e-dato-especie>Perro</b></div>
+                            <div><small>Edad</small><b data-e-dato-edad>Sin dato</b></div>
+                        </div>
+                        <p class="lp-tag-pie">El código real lo asigna el sistema al registrarla.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================ GUÍA DE VACUNACIÓN (didáctica) ============================ -->
+    <section class="lp-seccion lp-seccion-alt" id="guia">
+        <div class="lp-contenedor">
+            <header class="lp-titulo lp-rev">
+                <span class="lp-sobre">Aprende un poco</span>
+                <h2>Guía rápida de cuidados y vacunas</h2>
+                <p>Elige a tu compañero y su etapa para ver qué suele recomendarse. Es una guía general: el calendario exacto lo define tu veterinario.</p>
+            </header>
+
+            <div class="lp-guia lp-rev" data-guia>
+                <div class="lp-guia-controles">
+                    <div class="lp-conmutador" role="radiogroup" aria-label="Especie">
+                        <button type="button" role="radio" aria-checked="true" data-especie="perro">🐶 Perro</button>
+                        <button type="button" role="radio" aria-checked="false" data-especie="gato">🐱 Gato</button>
+                    </div>
+                    <div class="lp-etapas" role="radiogroup" aria-label="Etapa de vida">
+                        <button type="button" role="radio" aria-checked="true" data-etapa="cachorro">Cachorro</button>
+                        <button type="button" role="radio" aria-checked="false" data-etapa="adulto">Adulto</button>
+                        <button type="button" role="radio" aria-checked="false" data-etapa="senior">Senior</button>
+                    </div>
+                </div>
+                <div class="lp-guia-resultado" aria-live="polite">
+                    <h3 data-guia-titulo></h3>
+                    <ul class="lp-guia-lista" data-guia-lista></ul>
+                    <p class="lp-aviso"><i class="bi bi-info-circle"></i> Información general y orientativa. No reemplaza la valoración de un médico veterinario.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================ CONFIANZA ============================ -->
+    <section class="lp-seccion">
+        <div class="lp-contenedor">
+            <header class="lp-titulo lp-rev">
+                <span class="lp-sobre">Datos en buenas manos</span>
+                <h2>Construido para cuidar tu información</h2>
+            </header>
+            <div class="lp-confianza">
+                <article data-tilt>
+                    <span class="indicador-icono tono-bosque"><i class="bi bi-shield-lock"></i></span>
+                    <h3>Contraseñas cifradas</h3>
+                    <p>Se guardan con BCrypt. Nadie, ni el administrador, puede leerlas.</p>
+                </article>
+                <article data-tilt>
+                    <span class="indicador-icono tono-hoja"><i class="bi bi-person-lock"></i></span>
+                    <h3>Cada rol ve lo suyo</h3>
+                    <p>Una matriz de permisos revisa cada petición. Lo que no es tuyo se niega por defecto.</p>
+                </article>
+                <article data-tilt>
+                    <span class="indicador-icono tono-ambar"><i class="bi bi-person-x"></i></span>
+                    <h3>Cuentas bajo control</h3>
+                    <p>Si el administrador inactiva una cuenta, la sesión abierta se cierra en la siguiente acción.</p>
+                </article>
+                <article data-tilt>
+                    <span class="indicador-icono tono-ciruela"><i class="bi bi-mortarboard"></i></span>
+                    <h3>Proyecto académico</h3>
+                    <p>PetSalud es un prototipo de las UTS: la clínica y los datos son ficticios.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================ PREGUNTAS ============================ -->
+    <section class="lp-seccion lp-seccion-alt" id="preguntas">
+        <div class="lp-contenedor lp-estrecho">
+            <header class="lp-titulo lp-rev">
+                <span class="lp-sobre">Resolvemos tus dudas</span>
+                <h2>Preguntas frecuentes</h2>
+            </header>
+            <div class="lp-faq lp-rev">
+                <details open>
+                    <summary>¿Necesito una cuenta para registrar a mi mascota?</summary>
+                    <p>Sí. Creas tu cuenta de propietario con tu documento y correo, y desde tu portal registras a cada mascota. Si prefieres, recepción también puede registrarla a tu nombre el día de la visita.</p>
+                </details>
+                <details>
+                    <summary>¿Qué es el código MAS?</summary>
+                    <p>Es el número único de tu mascota, con formato MAS-0001. Lo asigna el sistema al registrarla y la identifica en recepción, consulta y farmacia.</p>
+                </details>
+                <details>
+                    <summary>¿Quién puede ver la información de mi mascota?</summary>
+                    <p>Solo el personal con un rol autorizado. Cada rol accede únicamente a las pantallas que necesita para su trabajo, y el resto se bloquea automáticamente.</p>
+                </details>
+                <details>
+                    <summary>¿Puedo agendar citas y ver el carné con QR?</summary>
+                    <p>Esas funciones llegan en el siguiente sprint del proyecto: citas sin cruces de horario, carné digital con código QR, consultas, vacunas y fórmulas.</p>
+                </details>
+                <details>
+                    <summary>¿PetSalud es una clínica real?</summary>
+                    <p>No. Es un proyecto académico de las Unidades Tecnológicas de Santander (UTS). La clínica, las mascotas y las personas que ves son ficticias.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================ LLAMADO FINAL (la foto se expande al llegar) ============================ -->
+    <section class="lp-final2" id="final" data-final>
+        <figure class="lp-final-marco" data-final-marco>
+            <img th:src="@{/images/mascotas/final-corriendo.jpg}" loading="lazy" width="1600" height="1067" alt="Golden retriever corriendo feliz en un prado">
+            <div class="lp-cine-velo" aria-hidden="true"></div>
+            <div class="lp-grano" aria-hidden="true"></div>
+        </figure>
+        <div class="lp-final-contenido" data-final-contenido>
+            <h2>¿Primera vez en PetSalud?</h2>
+            <p>Crea tu cuenta y registra a tu mascota antes de llegar. Toma menos de un minuto.</p>
+            <div class="lp-ctas lp-ctas-centro">
+                <th:block th:if="${conSesion}">
+                    <a th:href="@{/inicio}" class="btn btn-ambar btn-lg">Ir a mi panel</a>
+                </th:block>
+                <th:block th:unless="${conSesion}">
+                    <a th:href="@{/registro}" class="btn btn-ambar btn-lg"><i class="bi bi-person-plus me-1"></i> Crear cuenta</a>
+                    <a th:href="@{/login}" class="btn btn-contorno btn-lg">Iniciar sesión</a>
+                </th:block>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ============================ PIE ============================ -->
+<footer class="lp-pie">
+    <div class="lp-contenedor lp-pie-grid">
+        <div>
+            <a class="ps-brand" th:href="@{/}">
+                <span class="ps-brand-logo"><i class="bi bi-heart-pulse-fill"></i></span>
+                <span><span class="ps-brand-nombre d-block">PetSalud</span><span class="ps-brand-sub">Clínica veterinaria S.A.S.</span></span>
+            </a>
+            <p class="lp-pie-texto">Gestión clínica y farmacia veterinaria en un solo lugar.</p>
+        </div>
+        <ul class="perfil-lista lp-pie-datos">
+            <li><i class="bi bi-geo-alt"></i><div><small>Dirección</small>Cabecera del Llano, Bucaramanga</div></li>
+            <li><i class="bi bi-clock"></i><div><small>Horario</small>Lunes a sábado, 7:00 a. m. a 7:00 p. m.</div></li>
+        </ul>
+        <ul class="perfil-lista lp-pie-datos">
+            <li><i class="bi bi-mortarboard"></i><div><small>Proyecto académico</small>Unidades Tecnológicas de Santander (UTS)</div></li>
+            <li><i class="bi bi-code-slash"></i><div><small>Desarrollo</small>Juan David Silva y David Cacua</div></li>
+        </ul>
+    </div>
+</footer>
+
+<!-- GSAP + ScrollTrigger (animación cinematográfica) y Lenis (scroll suave). Se cargan desde CDN. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<th:block th:replace="~{fragments/base :: scripts('/js/landing.js')}"></th:block>
+<script th:src="@{/js/landing-cine.js}"></script>
+</body>
+</html>

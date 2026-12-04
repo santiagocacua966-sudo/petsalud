@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Acceso denegado', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/base :: menu}"></th:block>
+
+<main class="ps-main d-flex align-items-center justify-content-center">
+    <div class="panel text-center entrada" style="max-width: 520px;">
+        <div><span class="candado"><i class="bi bi-shield-lock"></i></span></div>
+        <h1 class="h3 mt-2">Esta sección no es para tu rol</h1>
+        <p class="text-muted">
+            Con el rol <strong th:text="${rolNombre}">Rol</strong> no tienes permiso para abrir esta página.
+            Si crees que lo necesitas, pídeselo al administrador.
+        </p>
+        <div><a th:href="@{/inicio}" class="btn btn-primary"><i class="bi bi-house-heart me-1"></i> Volver al inicio</a></div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>

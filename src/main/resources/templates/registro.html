@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Crear cuenta', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<button type="button" class="btn-icono tema-flotante" data-tema aria-label="Cambiar tema"><i class="bi bi-moon-stars"></i></button>
+
+<div class="acceso-pagina">
+    <section class="acceso-arte">
+        <span class="huella-flotante" style="top:14%; right:12%;">🐾</span>
+        <span class="huella-flotante" style="bottom:22%; right:28%; animation-delay:-4s;">🐾</span>
+        <a class="ps-brand" th:href="@{/}">
+            <span class="ps-brand-logo"><i class="bi bi-heart-pulse-fill"></i></span>
+            <span><span class="ps-brand-nombre d-block">PetSalud</span><span class="ps-brand-sub">Clínica veterinaria S.A.S.</span></span>
+        </a>
+        <div>
+            <h1>Tu cuenta de propietario.</h1>
+            <svg class="ps-pulso" viewBox="0 0 240 34" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 17 H70 L80 17 L88 4 L98 30 L108 9 L116 17 H150 L158 12 L164 22 L170 17 H238" />
+            </svg>
+            <p>Con ella registras a tus mascotas, consultas su ficha y, en el próximo sprint, agendas sus citas.</p>
+        </div>
+        <div class="dato-curioso">
+            <small><i class="bi bi-shield-check"></i> Tu contraseña se guarda cifrada</small>
+            <p>PetSalud usa BCrypt: ni siquiera el administrador puede ver tu contraseña.</p>
+        </div>
+    </section>
+
+    <section class="acceso-form">
+        <div class="acceso-caja ancha">
+            <h2>Crear cuenta</h2>
+            <p class="text-muted mb-0">Los campos con <span class="obligatorio">*</span> son obligatorios.</p>
+            <div class="progreso-registro" data-progreso aria-hidden="true"><span></span></div>
+
+            <div class="mensaje error" role="alert" th:if="${error != null}">
+                <i class="bi bi-exclamation-octagon-fill"></i><span th:text="${error}">Error</span>
+            </div>
+
+            <form th:action="@{/registro}" method="post" data-validar novalidate>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="documento">Documento de identidad <span class="obligatorio">*</span></label>
+                        <input type="text" id="documento" name="documento" th:value="${documento}" class="form-control"
+                               inputmode="numeric" pattern="\d{6,15}" maxlength="15" required>
+                        <div class="invalid-feedback">Solo números, entre 6 y 15 dígitos.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="telefono">Teléfono</label>
+                        <input type="tel" id="telefono" name="telefono" th:value="${telefono}" class="form-control"
+                               inputmode="numeric" pattern="\d{7,15}" maxlength="15" placeholder="3001234567">
+                        <div class="invalid-feedback">Solo números, entre 7 y 15 dígitos.</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="nombreCompleto">Nombre completo <span class="obligatorio">*</span></label>
+                        <input type="text" id="nombreCompleto" name="nombreCompleto" th:value="${nombreCompleto}" class="form-control"
+                               pattern="[\p{L} .'\-]{3,120}" maxlength="120" autocomplete="name" required>
+                        <div class="invalid-feedback">Solo letras y espacios (mínimo 3 caracteres).</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="correo">Correo electrónico <span class="obligatorio">*</span></label>
+                        <input type="email" id="correo" name="correo" th:value="${correo}" class="form-control" maxlength="120" autocomplete="email" required>
+                        <div class="invalid-feedback">Escribe un correo válido, por ejemplo nombre@correo.com.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="clave">Contraseña <span class="obligatorio">*</span></label>
+                        <div class="campo-clave">
+                            <input type="password" id="clave" name="clave" class="form-control" autocomplete="new-password"
+                                   pattern="(?=.*[A-ZÁÉÍÓÚÑ])(?=.*\d).{8,72}" maxlength="72" required>
+                            <button type="button" class="ver-clave" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                        </div>
+                        <div class="medidor" data-medidor="clave">
+                            <div class="medidor-barras"><span></span><span></span><span></span><span></span></div>
+                            <ul class="medidor-reglas">
+                                <li data-regla="largo">8 caracteres</li>
+                                <li data-regla="mayus">1 mayúscula</li>
+                                <li data-regla="numero">1 número</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="confirmarClave">Confirmar contraseña <span class="obligatorio">*</span></label>
+                        <div class="campo-clave">
+                            <input type="password" id="confirmarClave" name="confirmarClave" class="form-control" autocomplete="new-password"
+                                   data-igual-a="clave" data-aviso="avisoCoincide" required>
+                            <button type="button" class="ver-clave" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                        </div>
+                        <div class="coincide" id="avisoCoincide" aria-live="polite"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center gap-2 mt-4 flex-wrap">
+                    <a th:href="@{/login}" class="btn btn-suave"><i class="bi bi-arrow-left"></i> Ya tengo cuenta</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i> Crear cuenta</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>

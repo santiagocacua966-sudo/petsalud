@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Alertas de inventario', null)}"></head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/base :: menu}"></th:block>
+<th:block th:replace="~{fragments/base :: alertas}"></th:block>
+
+<main class="ps-main">
+    <div class="ps-cabecera">
+        <div>
+            <h1>Alertas de inventario</h1>
+            <p>Ítems activos con stock por debajo del mínimo o que vencen antes del
+                <strong th:data-fecha="${fechaLimite}" th:text="${fechaLimite}">2026-01-01</strong> (próximos 30 días).</p>
+        </div>
+        <a th:href="@{/farmacia/medicamentos}" class="btn btn-suave"><i class="bi bi-arrow-left me-1"></i> Volver al inventario</a>
+    </div>
+
+    <div class="entrada">
+        <section class="row g-3 mb-4">
+            <div class="col-sm-4">
+                <div class="indicador">
+                    <span class="indicador-icono tono-ciruela"><i class="bi bi-graph-down-arrow"></i></span>
+                    <span><span class="indicador-valor d-block" th:data-contar="${totalBajoMinimo}" th:text="${totalBajoMinimo}">0</span><span class="indicador-texto">Bajo el stock mínimo</span></span>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="indicador">
+                    <span class="indicador-icono tono-ciruela"><i class="bi bi-calendar-x"></i></span>
+                    <span><span class="indicador-valor d-block" th:data-contar="${totalVencidos}" th:text="${totalVencidos}">0</span><span class="indicador-texto">Ya vencidos</span></span>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="indicador">
+                    <span class="indicador-icono tono-ambar"><i class="bi bi-hourglass-split"></i></span>
+                    <span><span class="indicador-valor d-block" th:data-contar="${totalPorVencer}" th:text="${totalPorVencer}">0</span><span class="indicador-texto">Vencen en 30 días o menos</span></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="panel vacio" th:if="${#lists.isEmpty(alertas)}">
+            <span class="grande">✅</span>
+            <h2 class="h4">Todo en orden</h2>
+            <p class="mb-0">Ningún ítem activo está bajo el mínimo ni próximo a vencer.</p>
+        </div>
+
+        <div class="panel" th:unless="${#lists.isEmpty(alertas)}">
+            <div data-filtrar="#listaAlertas" data-vacio="#nadaAlertas">
+                <div class="chips mb-3" role="group" aria-label="Filtrar alertas">
+                    <button type="button" class="chip activo" aria-pressed="true">Todas</button>
+                    <button type="button" class="chip" data-campo="motivo" data-valor="stock">Stock bajo</button>
+                    <button type="button" class="chip" data-campo="motivo" data-valor="vencido">Vencidos</button>
+                    <button type="button" class="chip" data-campo="motivo" data-valor="porvencer">Por vencer</button>
+                </div>
+            </div>
+            <div id="listaAlertas">
+                <article class="alerta-item" data-item th:each="a : ${alertas}"
+                         th:classappend="${a.vencido or a.bajoMinimo} ? 'critica'"
+                         th:data-motivo="${(a.bajoMinimo ? 'stock ' : '') + (a.vencido ? 'vencido' : (a.proximoAVencer ? 'porvencer' : ''))}">
+                    <div class="alerta-dias" th:data-dias="${a.fechaVencimiento}"><b>—</b><small></small></div>
+                    <div>
+                        <div class="fw-bold"><span th:text="${a.nombre}">Nombre</span> <span class="sub fw-normal" th:text="${'(' + a.presentacion + ')'}">(Presentación)</span></div>
+                        <div class="sub mb-2"><span class="codigo" th:text="${a.codigoSku}">MED-0001</span> · <span th:text="${a.tipo}">TIPO</span> · vence el
+                            <span th:data-fecha="${a.fechaVencimiento}" th:text="${a.fechaVencimiento}">2026-01-01</span></div>
+                        <div class="d-flex flex-wrap gap-1">
+                            <span th:if="${a.bajoMinimo}" class="etiqueta et-ciruela"><i class="bi bi-graph-down-arrow"></i>
+                                <th:block th:text="${'Stock ' + a.stockActual + ' de mínimo ' + a.stockMinimo}">Stock 3 de mínimo 5</th:block></span>
+                            <span th:if="${a.vencido}" class="etiqueta et-ciruela"><i class="bi bi-calendar-x"></i> Vencido: retirar del inventario</span>
+                            <span th:if="${!a.vencido and a.proximoAVencer}" class="etiqueta et-ambar"><i class="bi bi-hourglass-split"></i> Vence en 30 días o menos</span>
+                        </div>
+                    </div>
+                    <a th:href="@{/farmacia/medicamentos/editar/{id}(id=${a.idMedicamento})}" class="btn btn-sm btn-suave"><i class="bi bi-pencil"></i> Actualizar</a>
+                </article>
+            </div>
+            <div class="sin-resultados" id="nadaAlertas">No hay alertas de este tipo.</div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/base :: pie(null)}"></th:block>
+</body>
+</html>
